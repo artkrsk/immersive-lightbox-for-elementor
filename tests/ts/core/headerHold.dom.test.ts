@@ -10,7 +10,8 @@ const ATTR = 'data-arts-header-hide-over'
 const MODE = 'in-view'
 
 beforeEach(() => {
-  document.body.innerHTML = ''
+  // A stuck header: the hold leaves one at rest alone.
+  document.body.innerHTML = '<div class="arts-header arts-header_sticky"></div>'
 })
 
 describe('headerHold', () => {

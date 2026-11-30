@@ -183,6 +183,14 @@ describe('createOpener', () => {
   })
 
   describe('header hold', () => {
+    beforeEach(() => {
+      // A stuck header: the hold leaves one at rest alone.
+      document.body.insertAdjacentHTML(
+        'beforeend',
+        '<div class="arts-header arts-header_sticky"></div>'
+      )
+    })
+
     it('holds the site header down for the duration and releases on close', () => {
       const { make, core, root } = stubFactory()
       opener(make).open(candidate())
