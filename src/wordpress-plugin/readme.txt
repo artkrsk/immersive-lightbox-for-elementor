@@ -104,6 +104,12 @@ Elementor's native lightbox returns exactly as it was, and so does WooCommerce's
 
 == Changelog ==
 
+= 1.0.10 =
+
+* fixed: with the lightbox open, Tab no longer reaches the page behind it or off-screen slides, and Escape closes it even while a video is focused.
+* fixed: the lightbox buttons now have translated names for screen readers, and focus returns to the clicked item after closing.
+* fixed: a header at rest no longer slides out of view when the lightbox opens; a stuck header still does.
+
 = 1.0.9 – November 24, 2026 =
 
 * fixed: after an update, Elementor now clears its stored page styles and markup once, so changes to the lightbox settings and widgets show up on existing pages right away.
