@@ -314,7 +314,7 @@ an attribute nobody reads means nothing.
 | Attribute | Read by | Effect |
 | --- | --- | --- |
 | `data-lenis-prevent` | Lenis and its family | the smooth-scroll engine releases the overlay, so the lightbox scrolls natively |
-| `data-arts-header-hide-over="in-view"` | Arts Header for Elementor | the site header hides for as long as the lightbox is up |
+| `data-arts-header-hide-over="in-view"` | Arts Header for Elementor | a stuck site header hides for as long as the lightbox is up; a header at rest (no `arts-header_sticky`) is left alone, since the lightbox covers it |
 
 The header one is that plugin's own zone vocabulary, used rather than its JS
 API on purpose: its engine watches the body subtree for the attribute, so a

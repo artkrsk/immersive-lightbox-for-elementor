@@ -7,9 +7,14 @@ const HIDE_OVER_ATTR = 'data-arts-header-hide-over'
  */
 const HIDE_OVER_MODE = 'in-view'
 
+/** Their class for a header pinned to the viewport, as opposed to one at rest. */
+const STUCK_SELECTOR = '.arts-header_sticky'
+
 /**
- * Hold the site header down for as long as the lightbox is open, through that
- * plugin's own zone attribute rather than its JS API.
+ * Hold a stuck site header down for as long as the lightbox is open, through
+ * that plugin's own zone attribute rather than its JS API. A header at rest is
+ * left alone: the lightbox covers it anyway, so hiding it is motion for
+ * nothing. Page scroll is locked while open, so the state read here holds.
  *
  * Declarative on purpose. Their engine watches the body subtree for this
  * attribute, so a root appended after boot is picked up with no import, no
@@ -22,6 +27,9 @@ const HIDE_OVER_MODE = 'in-view'
  * scroll direction had it doing.
  */
 export function holdHeader(el: HTMLElement): void {
+  if (!el.ownerDocument.querySelector(STUCK_SELECTOR)) {
+    return
+  }
   el.setAttribute(HIDE_OVER_ATTR, HIDE_OVER_MODE)
 }
 
