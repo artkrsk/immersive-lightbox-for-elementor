@@ -4,7 +4,7 @@ Tags: lightbox, elementor, gallery, photoswipe, video lightbox
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.0.9
+Stable tag: 1.0.10
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0
 GitHub Plugin URI: https://github.com/artkrsk/immersive-lightbox-for-elementor/
@@ -103,6 +103,12 @@ Elementor's native lightbox returns exactly as it was, and so does WooCommerce's
 6. Every Elementor URL field gains an "Open in lightbox" checkbox — buttons, icons and text links, including YouTube and Vimeo URLs.
 
 == Changelog ==
+
+= 1.0.10 – November 30, 2026 =
+
+* fixed: with the lightbox open, Tab no longer reaches the page behind it or off-screen slides, and Escape closes it even while a video is focused.
+* fixed: the lightbox buttons now have translated names for screen readers, and focus returns to the clicked item after closing.
+* fixed: a header at rest no longer slides out of view when the lightbox opens; a stuck header still does.
 
 = 1.0.9 – November 24, 2026 =
 
