@@ -24,7 +24,9 @@ const OUTSIDE_ROOT = [
   /\.arts-lightbox-zoom/
 ]
 
-const css = compile('src/styles/index.scss', { loadPaths: ['src/styles', 'node_modules'] }).css
+// The plugin's sheet: the neutral index.scss plus its admin-bar rules, and
+// nothing else (chromeSpecificity.test.ts pins that), so this covers both.
+const css = compile('src/styles/elementor.scss', { loadPaths: ['src/styles', 'node_modules'] }).css
 
 /** Every complex selector in a style rule, comments and at-rule preludes aside. */
 function selectorParts(source: string): string[] {

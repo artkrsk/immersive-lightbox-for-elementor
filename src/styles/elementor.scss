@@ -1,0 +1,9 @@
+// WordPress bundle entry: the neutral sheet (index.scss — also the package's
+// styles entry) plus the rules only a WordPress page can match. They are
+// switched on where they always stood rather than appended, so the plugin's
+// sheet keeps its rule order.
+@use 'photoswipe';
+@use 'lightbox' with (
+  $wordpress: true
+);
+@use 'ui';

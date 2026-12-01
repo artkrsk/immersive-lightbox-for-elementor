@@ -64,9 +64,14 @@ describe('shipped stylesheet', () => {
   // The host scope is `:where()` — zero specificity, so it changes no tie this
   // file asserts. Stripped here so the exact selectors below still read as the
   // cascade sees them; rootScope.test.ts owns the scope itself.
-  const css = compile('src/styles/index.scss', {
-    loadPaths: ['src/styles', 'node_modules']
-  }).css.replaceAll(':where(.arts-lightbox-host) ', '')
+  const sheet = (entry: string): string =>
+    compile(`src/styles/${entry}.scss`, {
+      loadPaths: ['src/styles', 'node_modules']
+    }).css.replaceAll(':where(.arts-lightbox-host) ', '')
+  /** The neutral sheet: the package's `styles.css`. */
+  const css = sheet('index')
+  /** The sheet the WordPress plugin loads. */
+  const pluginCss = sheet('elementor')
 
   it('scopes every contested chrome declaration under .pswp', () => {
     const unscoped = rulesTouching(css, CONTESTED)
@@ -152,10 +157,22 @@ describe('shipped stylesheet', () => {
     // Native parity: Elementor's lightbox sits below #wpadminbar's 99999.
     // Two declarations on purpose — the vendored `.pswp` rule re-declares the
     // var (inheritance from body loses there), while the close-flight
-    // detached to `body` can only reach it through inheritance.
-    expect(css).toContain('body.admin-bar {')
-    expect(css).toContain('body.admin-bar .pswp {')
-    expect(css.match(/--pswp-root-z-index: 99997/g)).toHaveLength(2)
+    // detached to `body` can only reach it through inheritance. Only the
+    // plugin's sheet carries them; the neutral one also styles pages that
+    // are not WordPress.
+    expect(pluginCss).toContain('body.admin-bar {')
+    expect(pluginCss).toContain('body.admin-bar .pswp {')
+    expect(pluginCss.match(/--pswp-root-z-index: 99997/g)).toHaveLength(2)
+    expect(css).not.toMatch(/\.admin-bar(?![\w-])/)
+    expect(css).not.toContain('--pswp-root-z-index: 99997')
+  })
+
+  it('differs between the plugin and neutral sheets by the admin-bar rules alone', () => {
+    // Switched on in place rather than appended, so rule order is today's.
+    const adminBarRules = /\n\s*body\.admin-bar[^{]*\{[^}]*\}/g
+
+    expect(pluginCss.match(adminBarRules)).toHaveLength(2)
+    expect(pluginCss.replace(adminBarRules, '')).toBe(css)
   })
 
   it('drops the top chrome below the measured admin-bar overlap, exactly once', () => {

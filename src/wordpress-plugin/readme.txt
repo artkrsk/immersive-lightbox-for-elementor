@@ -104,6 +104,10 @@ Elementor's native lightbox returns exactly as it was, and so does WooCommerce's
 
 == Changelog ==
 
+= 1.0.11 =
+
+* improved: the lightbox stylesheet shared with sites built without WordPress no longer carries WordPress admin bar rules; the plugin's own stylesheet is unchanged.
+
 = 1.0.10 – November 30, 2026 =
 
 * fixed: with the lightbox open, Tab no longer reaches the page behind it or off-screen slides, and Escape closes it even while a video is focused.
