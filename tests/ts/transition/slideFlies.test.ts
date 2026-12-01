@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 
+import { elementorAdapter } from '@ts/elementor/elementorAdapter'
 import type { ISlideData } from '@ts/interfaces'
 import { slideFlies } from '@ts/transition/slideFlies'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -63,13 +64,17 @@ describe('slideFlies', () => {
   // from the base image would not read as the same picture. A faded or absent
   // overlay leaves the base image as what the page shows, so that flies.
   it('refuses an image while its WooCommerce zoom overlay is showing', () => {
-    expect(slideFlies(slide({ type: 'image' }), wooTrigger('1'))).toBe(false)
-    expect(slideFlies(slide({ type: 'image' }), wooTrigger('0'))).toBe(true)
-    expect(slideFlies(slide({ type: 'image' }), wooTrigger(null))).toBe(true)
+    expect(slideFlies(slide({ type: 'image' }), wooTrigger('1'), elementorAdapter)).toBe(false)
+    expect(slideFlies(slide({ type: 'image' }), wooTrigger('0'), elementorAdapter)).toBe(true)
+    expect(slideFlies(slide({ type: 'image' }), wooTrigger(null), elementorAdapter)).toBe(true)
   })
 
   it('says nothing about slides it does not judge', () => {
     expect(slideFlies(slide({ type: 'html' }), null)).toBe(true)
     expect(slideFlies(undefined, null)).toBe(true)
+  })
+
+  it('flies under a WooCommerce zoom overlay without an adapter', () => {
+    expect(slideFlies(slide({ type: 'image' }), wooTrigger('1'))).toBe(true)
   })
 })

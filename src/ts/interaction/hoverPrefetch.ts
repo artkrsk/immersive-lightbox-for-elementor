@@ -2,6 +2,7 @@ import { detectSlideType } from '../collector/detectSlideType'
 import { matchCandidateElement } from '../collector/matchCandidateElement'
 import { ATTR_OFF, ATTR_TYPE } from '../constants'
 import type { IOptions } from '../interfaces'
+import type { ITriggerAdapter } from '../interfaces/ITriggerAdapter'
 import { decodedImages } from '../transition/decodedImages'
 
 /**
@@ -13,13 +14,17 @@ import { decodedImages } from '../transition/decodedImages'
  * fetches: a decoded file is what lets the flight carry the full-size
  * image from its first frame instead of the page's candidate.
  */
-export function attachHoverPrefetch(opts: IOptions): () => void {
+export function attachHoverPrefetch(opts: IOptions, adapter?: ITriggerAdapter): () => void {
   if (!opts.prefetch.onHover) {
     return () => {}
   }
 
   const trigger = (e: Event): void => {
-    const el = matchCandidateElement(e.target as Element | null, opts.elementor.nativeFallback)
+    const el = matchCandidateElement(
+      e.target as Element | null,
+      opts.elementor.nativeFallback,
+      adapter
+    )
     if (!el || el.closest(`[${ATTR_OFF}]`)) {
       return
     }

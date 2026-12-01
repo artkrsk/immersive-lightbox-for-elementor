@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { measureAdminBarOffset } from '@ts/utils/measureAdminBarOffset'
+import { measureAdminBarOffset } from '@ts/elementor/measureAdminBarOffset'
 import { beforeEach, describe, expect, it } from 'vitest'
 
 // happy-dom performs no layout — the bar's rect is stubbed, and the tests

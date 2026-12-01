@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 
 import { openFromHash } from '@ts/core/openFromHash'
+import { elementorAdapter } from '@ts/elementor/elementorAdapter'
 import type { ILightbox } from '@ts/interfaces'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -28,7 +29,7 @@ describe('openFromHash', () => {
     location.hash = HASH
     const lightbox = fakeLightbox()
 
-    openFromHash(lightbox)
+    openFromHash(lightbox, elementorAdapter)
 
     expect(lightbox.open).toHaveBeenCalledTimes(1)
     expect((lightbox.open as ReturnType<typeof vi.fn>).mock.calls[0]?.[0]?.id).toBe('native')
@@ -40,7 +41,7 @@ describe('openFromHash', () => {
     location.hash = HASH
     const lightbox = fakeLightbox()
 
-    openFromHash(lightbox)
+    openFromHash(lightbox, elementorAdapter)
 
     expect(lightbox.open).toHaveBeenCalledTimes(1)
     expect((lightbox.open as ReturnType<typeof vi.fn>).mock.calls[0]?.[0]?.id).toBe('trigger')
@@ -52,10 +53,21 @@ describe('openFromHash', () => {
     const lightbox = fakeLightbox()
 
     location.hash = '#some-section'
-    openFromHash(lightbox)
+    openFromHash(lightbox, elementorAdapter)
 
     document.body.innerHTML = ''
     location.hash = HASH
+    openFromHash(lightbox, elementorAdapter)
+
+    expect(lightbox.open).not.toHaveBeenCalled()
+    location.hash = ''
+  })
+
+  it('no-ops without an adapter, whatever the hash', () => {
+    document.body.innerHTML = `<a id="trigger" href="${HASH}" data-e-action-hash="${HASH}">open</a>`
+    location.hash = HASH
+    const lightbox = fakeLightbox()
+
     openFromHash(lightbox)
 
     expect(lightbox.open).not.toHaveBeenCalled()

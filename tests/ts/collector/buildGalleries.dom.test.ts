@@ -3,6 +3,7 @@
 import { buildGalleries } from '@ts/collector/buildGalleries'
 import { resolveOpenRequest } from '@ts/collector/resolveOpenRequest'
 import { DEFAULT_OPTIONS } from '@ts/constants'
+import { elementorAdapter } from '@ts/elementor/elementorAdapter'
 import { describe, expect, it } from 'vitest'
 
 const galleryOpts = (patch: Partial<typeof DEFAULT_OPTIONS.gallery> = {}) => ({
@@ -20,7 +21,7 @@ describe('buildGalleries', () => {
       <div data-arts-lightbox-group="a">${item('/a1.jpg')}${item('/a2.jpg')}</div>
       <div data-arts-lightbox-group="b">${item('/b1.jpg')}${item('/b2.jpg')}${item('/b3.jpg')}</div>
     `
-    const galleries = buildGalleries(document, galleryOpts())
+    const galleries = buildGalleries(document, galleryOpts(), false, elementorAdapter)
     expect(galleries.length).toBe(2)
     expect(galleries[0]?.slides.length).toBe(2)
     expect(galleries[1]?.slides.length).toBe(3)
@@ -32,7 +33,7 @@ describe('buildGalleries', () => {
       <div class="widget-one">${item('/w1a.jpg')}${item('/w1b.jpg')}</div>
       <div class="widget-two">${item('/w2a.jpg')}</div>
     `
-    const galleries = buildGalleries(document, galleryOpts())
+    const galleries = buildGalleries(document, galleryOpts(), false, elementorAdapter)
     expect(galleries.length).toBe(2)
     expect(galleries[0]?.slides.length).toBe(2)
     expect(galleries[1]?.slides.length).toBe(1)
@@ -44,7 +45,12 @@ describe('buildGalleries', () => {
       <div>${item('/u1.jpg')}</div>
       <div data-arts-lightbox-group="b">${item('/b1.jpg')}${item('/b2.jpg')}</div>
     `
-    const galleries = buildGalleries(document, galleryOpts({ uniteAll: true }))
+    const galleries = buildGalleries(
+      document,
+      galleryOpts({ uniteAll: true }),
+      false,
+      elementorAdapter
+    )
     expect(galleries.length).toBe(1)
     expect(galleries[0]?.slides.map((s) => s.src)).toEqual([
       '/a1.jpg',
@@ -62,9 +68,14 @@ describe('buildGalleries', () => {
       <div class="widget-one">${item('/one.jpg')}</div>
       <div class="widget-two">${item('/two.jpg')}</div>
     `
-    expect(buildGalleries(document, galleryOpts()).length).toBe(2)
+    expect(buildGalleries(document, galleryOpts(), false, elementorAdapter).length).toBe(2)
 
-    const united = buildGalleries(document, galleryOpts({ uniteAll: true }))
+    const united = buildGalleries(
+      document,
+      galleryOpts({ uniteAll: true }),
+      false,
+      elementorAdapter
+    )
     expect(united.length).toBe(1)
     expect(united[0]?.slides.length).toBe(2)
   })
@@ -75,7 +86,7 @@ describe('buildGalleries', () => {
         ${item('/same.jpg')}${item('/other.jpg')}${item('/same.jpg')}${item('/same.jpg')}
       </div>
     `
-    const galleries = buildGalleries(document, galleryOpts())
+    const galleries = buildGalleries(document, galleryOpts(), false, elementorAdapter)
     const gallery = galleries[0]
     expect(gallery?.slides.length).toBe(2)
     const key = gallery?.slides[0]?.key ?? ''
@@ -89,7 +100,7 @@ describe('buildGalleries', () => {
         ${item('/two.jpg', 'data-arts-lightbox-id="same-slide"')}
       </div>
     `
-    const galleries = buildGalleries(document, galleryOpts())
+    const galleries = buildGalleries(document, galleryOpts(), false, elementorAdapter)
     expect(galleries[0]?.slides.length).toBe(1)
     expect(galleries[0]?.elementsByKey.get('same-slide')?.length).toBe(2)
   })
@@ -107,7 +118,12 @@ describe('buildGalleries', () => {
         <div class="swiper-slide swiper-slide-duplicate">${item('/a.jpg')}</div>
       </div>
     `
-    const gallery = buildGalleries(document, galleryOpts({ uniteAll: true }))[0]
+    const gallery = buildGalleries(
+      document,
+      galleryOpts({ uniteAll: true }),
+      false,
+      elementorAdapter
+    )[0]
     expect(gallery?.slides.map((s) => s.src)).toEqual(['/a.jpg', '/b.jpg', '/c.jpg'])
     const firstKey = gallery?.slides[0]?.key ?? ''
     expect(gallery?.elementsByKey.get(firstKey)?.length).toBe(2)
@@ -121,7 +137,7 @@ describe('buildGalleries', () => {
         ${item('/b.jpg')}
       </div>
     `
-    const gallery = buildGalleries(document, galleryOpts())[0]
+    const gallery = buildGalleries(document, galleryOpts(), false, elementorAdapter)[0]
     expect(gallery?.slides.map((s) => s.src)).toEqual(['/a.jpg', '/b.jpg'])
   })
 
@@ -132,7 +148,12 @@ describe('buildGalleries', () => {
         <div class="swiper-slide swiper-slide-duplicate">${item('/b.jpg')}</div>
       </div>
     `
-    const galleries = buildGalleries(document, galleryOpts({ uniteAll: true }))
+    const galleries = buildGalleries(
+      document,
+      galleryOpts({ uniteAll: true }),
+      false,
+      elementorAdapter
+    )
     expect(galleries[0]?.slides.map((s) => s.src)).toEqual(['/a.jpg', '/b.jpg'])
   })
 })
@@ -144,7 +165,7 @@ describe('resolveOpenRequest', () => {
         ${item('/same.jpg')}${item('/other.jpg')}${item('/same.jpg')}
       </div>
     `
-    const galleries = buildGalleries(document, galleryOpts())
+    const galleries = buildGalleries(document, galleryOpts(), false, elementorAdapter)
     const anchors = [...document.querySelectorAll<HTMLElement>('a')]
     const secondClone = anchors[2]
     if (!secondClone) {
@@ -158,7 +179,7 @@ describe('resolveOpenRequest', () => {
 
   it('returns null for elements outside any gallery', () => {
     document.body.innerHTML = `<div class="list">${item('/a.jpg')}</div>`
-    const galleries = buildGalleries(document, galleryOpts())
+    const galleries = buildGalleries(document, galleryOpts(), false, elementorAdapter)
     const stranger = document.createElement('a')
     expect(resolveOpenRequest(stranger, galleries)).toBeNull()
   })
@@ -177,7 +198,7 @@ describe('WooCommerce gallery roots', () => {
         <div class="woocommerce-product-gallery__image"><a href="/two.jpg"><img alt="Two"></a></div>
       </div>
     `
-    const galleries = buildGalleries(document, galleryOpts())
+    const galleries = buildGalleries(document, galleryOpts(), false, elementorAdapter)
     expect(galleries).toHaveLength(2)
     expect(galleries[0]?.slides.map((slide) => slide.src)).toEqual(['/one.jpg', '/clip.mp4'])
     expect(galleries[0]?.slides[1]?.type).toBe('video')
@@ -195,8 +216,24 @@ describe('WooCommerce gallery roots', () => {
         </div>
       </div>
     `
-    const galleries = buildGalleries(document, galleryOpts())
+    const galleries = buildGalleries(document, galleryOpts(), false, elementorAdapter)
     expect(galleries).toHaveLength(1)
     expect(galleries[0]?.id).toBe('custom')
+  })
+})
+
+describe('without an adapter', () => {
+  it('buckets by parent and ignores host group ids', () => {
+    document.body.innerHTML = `
+      <div class="arts-lightbox-wc-gallery">
+        <div>${item('/one.jpg', 'data-elementor-lightbox-slideshow="w1"')}</div>
+        <div>${item('/two.jpg', 'data-elementor-lightbox-slideshow="w1"')}</div>
+      </div>
+    `
+    const galleries = buildGalleries(document, galleryOpts())
+    expect(galleries.map((gallery) => gallery.slides.map((slide) => slide.src))).toEqual([
+      ['/one.jpg'],
+      ['/two.jpg']
+    ])
   })
 })

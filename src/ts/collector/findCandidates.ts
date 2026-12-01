@@ -1,25 +1,18 @@
-import { ATTR_GROUP, ATTR_OFF, CANDIDATE_SELECTOR, CLONE_SELECTOR } from '../constants'
-import { ELEMENTOR_ATTR_SLIDESHOW } from '../constants/elementorAttributes'
+import { ATTR_GROUP, ATTR_OFF, CLONE_SELECTOR } from '../constants'
 import type { ICandidate } from '../interfaces'
-import { decodeActionHash } from './decodeActionHash'
+import type { ILightboxAdapter } from '../interfaces/ILightboxAdapter'
+import { candidateSelector } from './candidateSelector'
 import { extractSlideData } from './extractSlideData'
 import { matchCandidateElement } from './matchCandidateElement'
 
-// An action-hash trigger carries its slideshow id inside the payload.
-function hashGroupId(el: HTMLElement): string | null {
-  const slideshow = decodeActionHash(el.getAttribute('href') ?? '')?.slideshow
-  return typeof slideshow === 'string' && slideshow ? slideshow : null
-}
-
 // Our attribute wins outright — even from an ancestor: an author's explicit
-// grouping outranks the slideshow id Elementor stamps per widget.
-function resolveGroupId(el: HTMLElement): string | null {
+// grouping outranks any group id a host stamps.
+function resolveGroupId(el: HTMLElement, adapter: ILightboxAdapter | undefined): string | null {
   return (
     el.getAttribute(ATTR_GROUP) ??
     el.closest(`[${ATTR_GROUP}]`)?.getAttribute(ATTR_GROUP) ??
-    el.getAttribute(ELEMENTOR_ATTR_SLIDESHOW) ??
-    el.closest(`[${ELEMENTOR_ATTR_SLIDESHOW}]`)?.getAttribute(ELEMENTOR_ATTR_SLIDESHOW) ??
-    hashGroupId(el)
+    adapter?.groupId(el) ??
+    null
   )
 }
 
@@ -28,20 +21,24 @@ function resolveGroupId(el: HTMLElement): string | null {
  * `nativeFallback` widens the sweep to plain image links (Elementor's
  * kit-switch behavior) — one query so slide order still follows the page.
  */
-export function findCandidates(root: ParentNode, nativeFallback = false): ICandidate[] {
-  const selector = nativeFallback ? `${CANDIDATE_SELECTOR}, a[href]` : CANDIDATE_SELECTOR
+export function findCandidates(
+  root: ParentNode,
+  nativeFallback = false,
+  adapter?: ILightboxAdapter
+): ICandidate[] {
+  const selector = candidateSelector(adapter, nativeFallback)
   const elements = [...root.querySelectorAll<HTMLElement>(selector)]
   return (
     elements
       // The scan defers to the same resolver every click path uses, so the
       // eligibility guards can never drift between scan time and click time.
       // `=== el` also drops an element whose real candidate is an ancestor.
-      .filter((el) => matchCandidateElement(el, nativeFallback) === el)
+      .filter((el) => matchCandidateElement(el, nativeFallback, adapter) === el)
       .filter((el) => !el.closest(`[${ATTR_OFF}]`))
       .map((el) => ({
         element: el,
-        data: extractSlideData(el),
-        groupId: resolveGroupId(el),
+        data: extractSlideData(el, adapter),
+        groupId: resolveGroupId(el, adapter),
         // `closest` deliberately matches the element itself: an anchor may
         // carry the marker directly, or sit inside a cloned slide.
         isClone: Boolean(el.closest(CLONE_SELECTOR))

@@ -1,5 +1,4 @@
 import { claimCandidateClick } from '../collector/claimCandidateClick'
-import { isLightboxActionHash } from '../collector/isLightboxActionHash'
 import { markCandidates } from '../collector/markCandidates'
 import { matchCandidateElement } from '../collector/matchCandidateElement'
 import { pointerTravel } from '../collector/pointerTravel'
@@ -10,9 +9,19 @@ import { getLightboxGlobal } from '../core/lightboxGlobal'
 import type { ILightbox } from '../interfaces/ILightbox'
 import type { ILightboxBootScript } from '../interfaces/ILightboxBootScript'
 import type { ILightboxGate } from '../interfaces/ILightboxGate'
+import type { ITriggerAdapter } from '../interfaces/ITriggerAdapter'
 import type { TLightboxGateOptions } from '../types/TLightboxGateOptions'
 
+/** The neutral gate: our own vocabulary and nothing else. */
 export function createLightboxGate(config: TLightboxGateOptions): ILightboxGate {
+  return composeLightboxGate(config)
+}
+
+/** The gate with a host's trigger adapter; the plugin's entries bind its own. */
+export function composeLightboxGate(
+  config: TLightboxGateOptions,
+  adapter?: ITriggerAdapter
+): ILightboxGate {
   const lifetime = new AbortController()
   let started = false
   let dispose: (() => void) | undefined
@@ -56,7 +65,7 @@ export function createLightboxGate(config: TLightboxGateOptions): ILightboxGate 
           if (
             !lifetime.signal.aborted &&
             config.enabled &&
-            markCandidates(config.nativeFallback === true) > 0
+            markCandidates(config.nativeFallback === true, adapter) > 0
           ) {
             hub.preload?.()
           }
@@ -152,7 +161,7 @@ export function createLightboxGate(config: TLightboxGateOptions): ILightboxGate 
           }
         }
         const onClick = (event: MouseEvent): void => {
-          const claim = claimCandidateClick(event, config.nativeFallback === true)
+          const claim = claimCandidateClick(event, config.nativeFallback === true, adapter)
           if (!claim) {
             return
           }
@@ -162,7 +171,11 @@ export function createLightboxGate(config: TLightboxGateOptions): ILightboxGate 
         }
         const onOver = (event: Event): void => {
           if (
-            matchCandidateElement(event.target as Element | null, config.nativeFallback === true)
+            matchCandidateElement(
+              event.target as Element | null,
+              config.nativeFallback === true,
+              adapter
+            )
           ) {
             load()
           }
@@ -221,7 +234,7 @@ export function createLightboxGate(config: TLightboxGateOptions): ILightboxGate 
         if (document.readyState !== 'loading') {
           refresh()
         }
-        if (config.editor || isLightboxActionHash(window.location.hash)) {
+        if (config.editor || adapter?.isDeepLink(window.location.hash)) {
           load()
         } else {
           releasePointer = pointerTravel.observe()

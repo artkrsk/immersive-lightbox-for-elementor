@@ -11,7 +11,7 @@ function captureOpenSource(req: IOpenRequest): IFlightSource {
   const openSlide = req.gallery.slides[req.index]
   if (
     (openSlide?.type === 'image' || openSlide?.type === 'video') &&
-    slideFlies(openSlide, req.sourceElement)
+    slideFlies(openSlide, req.sourceElement, req.adapter)
   ) {
     return captureFlightSource(req.sourceElement)
   }

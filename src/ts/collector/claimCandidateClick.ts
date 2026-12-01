@@ -1,3 +1,4 @@
+import type { ITriggerAdapter } from '../interfaces/ITriggerAdapter'
 import { matchCandidateElement } from './matchCandidateElement'
 import { pointerTravel } from './pointerTravel'
 
@@ -14,7 +15,8 @@ import { pointerTravel } from './pointerTravel'
  */
 export function claimCandidateClick(
   e: MouseEvent,
-  nativeFallback: boolean
+  nativeFallback: boolean,
+  adapter?: ITriggerAdapter
 ): { el: HTMLElement; point: { x: number; y: number } } | null {
   // Consumed for EVERY click, before any early return, so a press's verdict
   // can never go stale and leak onto a later (keyboard) click.
@@ -22,7 +24,7 @@ export function claimCandidateClick(
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
     return null
   }
-  const el = matchCandidateElement(e.target as Element | null, nativeFallback)
+  const el = matchCandidateElement(e.target as Element | null, nativeFallback, adapter)
   if (!el) {
     return null
   }

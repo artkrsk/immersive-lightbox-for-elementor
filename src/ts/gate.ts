@@ -1,5 +1,5 @@
 /** WordPress adapter; the reusable gate has no Elementor or WooCommerce hooks. */
-import { createLightboxGate } from './gate/createLightboxGate'
+import { createLightboxGate } from './elementor/createLightboxGate'
 import { attachRefreshHooks } from './wordpress/attachRefreshHooks'
 
 if (!window.artsLightbox) {

@@ -24,7 +24,7 @@ export function createPswp(
 ): PhotoSwipe {
   const host = acquireLightboxHost()
   const pswp = new PhotoSwipe({
-    ...mapToPswpOptions(opts, req.gallery, req.index),
+    ...mapToPswpOptions(opts, req.gallery, req.index, req.adapter?.topInset),
     appendToEl: host
   })
   if (opts.desktopDrag) {

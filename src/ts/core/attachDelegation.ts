@@ -1,5 +1,6 @@
 import { claimCandidateClick } from '../collector/claimCandidateClick'
 import { pointerTravel } from '../collector/pointerTravel'
+import type { ITriggerAdapter } from '../interfaces/ITriggerAdapter'
 import { isRTLDocument } from '../utils/isRTLDocument'
 import { engineState } from './engineState'
 
@@ -15,12 +16,13 @@ export function attachDelegation(
     next(): void
     prev(): void
   },
-  nativeFallback = false
+  nativeFallback = false,
+  adapter?: ITriggerAdapter
 ): () => void {
   const releasePointer = pointerTravel.observe()
 
   const onClick = (e: MouseEvent): void => {
-    const claim = claimCandidateClick(e, nativeFallback)
+    const claim = claimCandidateClick(e, nativeFallback, adapter)
     if (claim) {
       handlers.open(claim.el, claim.point)
     }

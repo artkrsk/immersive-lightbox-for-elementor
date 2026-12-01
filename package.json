@@ -62,6 +62,18 @@
       "import": "./dist/esm/gate.js",
       "default": "./dist/esm/gate.js"
     },
+    "./neutral": {
+      "arts-source": "./src/ts/neutral/index.ts",
+      "types": "./dist/types/neutral/index.d.ts",
+      "import": "./dist/esm/neutral.js",
+      "default": "./dist/esm/neutral.js"
+    },
+    "./neutral/gate": {
+      "arts-source": "./src/ts/neutral/gate.ts",
+      "types": "./dist/types/neutral/gate.d.ts",
+      "import": "./dist/esm/neutral-gate.js",
+      "default": "./dist/esm/neutral-gate.js"
+    },
     "./styles.scss": "./src/styles/index.scss",
     "./styles.css": "./dist/esm/styles.css",
     "./package.json": "./package.json",

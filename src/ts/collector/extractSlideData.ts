@@ -5,24 +5,18 @@ import {
   ATTR_HEIGHT,
   ATTR_HTML,
   ATTR_ID,
-  ATTR_LIGHTBOX,
   ATTR_THUMB,
   ATTR_TYPE,
-  ATTR_WIDTH,
-  WC_GALLERY_SELECTOR
+  ATTR_WIDTH
 } from '../constants'
-import {
-  ELEMENTOR_ATTR_DESCRIPTION,
-  ELEMENTOR_ATTR_LIGHTBOX_VIDEO,
-  ELEMENTOR_ATTR_TITLE
-} from '../constants/elementorAttributes'
 import type { ISlideData } from '../interfaces'
+import type { IAdapterPayload } from '../interfaces/IAdapterPayload'
+import type { ILightboxAdapter } from '../interfaces/ILightboxAdapter'
 import { normalizeUrlKey } from '../utils'
 import { parseVideoUrl } from '../video/parseVideoUrl'
 import { posterUrl } from '../video/posterUrl'
 import { detectSlideType } from './detectSlideType'
 import { detectVideoEmbed } from './detectVideoEmbed'
-import { resolveElementorSource } from './resolveElementorSource'
 
 function readDimension(
   el: HTMLElement,
@@ -41,32 +35,16 @@ function readDimension(
 function readCaption(
   el: HTMLElement,
   img: HTMLImageElement | null,
-  video: HTMLVideoElement | null
+  video: HTMLVideoElement | null,
+  adapter: ILightboxAdapter | undefined
 ): string | undefined {
   const attr = el.getAttribute(ATTR_CAPTION)
   if (attr) {
     return attr
   }
-  // WooCommerce updates data-caption in place when a variation replaces the
-  // image. Read it at open time rather than freezing the attachment caption
-  // into an anchor attribute. A detached template decodes markup to text
-  // without inserting author content into the page.
-  if (el.closest(WC_GALLERY_SELECTOR)) {
-    const raw = (img ?? video)?.getAttribute('data-caption')
-    if (raw) {
-      const template = el.ownerDocument.createElement('template')
-      template.innerHTML = raw
-      const caption = template.content.textContent?.trim()
-      if (caption) {
-        return caption
-      }
-    }
-  }
-  // Elementor resolves its lightbox_title_src kit setting server-side into
-  // this attribute, so reading it inherits that setting for free.
-  const elementorTitle = el.getAttribute(ELEMENTOR_ATTR_TITLE)?.trim()
-  if (elementorTitle) {
-    return elementorTitle
+  const hosted = adapter?.caption(el, img, video)
+  if (hosted) {
+    return hosted
   }
   const figcaption = el.closest('figure')?.querySelector('figcaption')?.textContent?.trim()
   if (figcaption) {
@@ -77,16 +55,19 @@ function readCaption(
 }
 
 /**
- * The second caption line. Explicit only — ours, then the one Elementor
- * stamps from its lightbox_description_src setting. Nothing in the DOM is a
- * plausible description the way a figcaption or an alt is a caption.
+ * The second caption line. Explicit only — ours, then the host's. Nothing in
+ * the DOM is a plausible description the way a figcaption or an alt is a
+ * caption.
  */
-function readDescription(el: HTMLElement): string | undefined {
+function readDescription(
+  el: HTMLElement,
+  adapter: ILightboxAdapter | undefined
+): string | undefined {
   const attr = el.getAttribute(ATTR_DESCRIPTION)?.trim()
   if (attr) {
     return attr
   }
-  return el.getAttribute(ELEMENTOR_ATTR_DESCRIPTION)?.trim() || undefined
+  return adapter?.description(el)
 }
 
 /** The low-res stand-in painted before the full source loads. An author's
@@ -204,38 +185,31 @@ function readHtmlData(data: ISlideData, el: HTMLElement): void {
   }
 }
 
-// A candidate's own source is its href. Elementor's structured payloads are
-// consulted only when our own vocabulary yields nothing: ours always wins,
-// enforced structurally rather than by attribute priority.
-// An action-hash href is a payload carrier, never a source itself; the
-// Pro Media Carousel video marker outranks the href outright — that href
-// is only the poster — unless our own vocabulary claimed the element.
-function resolveSource(el: HTMLElement) {
+// A candidate's own source is its href; a host's payload takes over only
+// where the adapter says the href yields nothing or is outranked.
+function resolveSource(el: HTMLElement, adapter: ILightboxAdapter | undefined) {
   const href = el.getAttribute('href') ?? ''
-  const hrefSrc = href.startsWith('#elementor-action') ? '' : href
-  const ownSrc = hrefSrc
-  const markerWins =
-    !el.hasAttribute(ATTR_LIGHTBOX) && el.hasAttribute(ELEMENTOR_ATTR_LIGHTBOX_VIDEO)
-  const elementor = !ownSrc || markerWins ? resolveElementorSource(el) : null
-  const src = elementor?.src || ownSrc || ''
-  return { src, hrefSrc, markerWins, elementor }
+  const { hrefSrc, hrefIsPoster, payload } = adapter?.readSource(el) ?? {
+    hrefSrc: href,
+    hrefIsPoster: false,
+    payload: null
+  }
+  const src = payload?.src || hrefSrc || ''
+  return { src, hrefSrc, hrefIsPoster, payload }
 }
 
 // After readDims: a payload's declared aspect is authoritative over
 // whatever the poster <img> attributes would have guessed. Image payloads
 // declare none — their thumb guess + natural upgrade stands.
-function applyElementorOverrides(
-  data: ISlideData,
-  elementor: ReturnType<typeof resolveElementorSource>
-): void {
-  if (!elementor) {
+function applyPayloadOverrides(data: ISlideData, payload: IAdapterPayload | null): void {
+  if (!payload) {
     return
   }
-  if (elementor.width !== undefined && elementor.height !== undefined) {
-    data.width = elementor.width
-    data.height = elementor.height
+  if (payload.width !== undefined && payload.height !== undefined) {
+    data.width = payload.width
+    data.height = payload.height
   }
-  if (elementor.autoplay === false) {
+  if (payload.autoplay === false) {
     data.autoplay = false
   }
 }
@@ -244,40 +218,41 @@ function resolveType(
   el: HTMLElement,
   src: string,
   video: HTMLVideoElement | null,
-  elementor: ReturnType<typeof resolveElementorSource>
+  payload: IAdapterPayload | null,
+  adapter: ILightboxAdapter | undefined
 ): ISlideData['type'] {
-  if (elementor) {
-    return elementor.type
+  if (payload) {
+    return payload.type
   }
   const explicitType = el.getAttribute(ATTR_TYPE)
-  const wcVideo = video && el.closest(WC_GALLERY_SELECTOR)
-  return detectSlideType(src, explicitType ?? (wcVideo ? 'video' : null))
+  return detectSlideType(src, explicitType ?? adapter?.impliedType(el, video) ?? null)
 }
 
 function readText(
   data: ISlideData,
   el: HTMLElement,
   img: HTMLImageElement | null,
-  video: HTMLVideoElement | null
+  video: HTMLVideoElement | null,
+  adapter: ILightboxAdapter | undefined
 ): void {
-  const caption = readCaption(el, img, video)
+  const caption = readCaption(el, img, video, adapter)
   if (caption) {
     data.caption = caption
   }
-  const description = readDescription(el)
+  const description = readDescription(el, adapter)
   if (description) {
     data.description = description
   }
 }
 
 /** Reads one candidate element into the engine's slide model. */
-export function extractSlideData(el: HTMLElement): ISlideData {
+export function extractSlideData(el: HTMLElement, adapter?: ILightboxAdapter): ISlideData {
   const img = el.querySelector('img')
   const containedVideo = el.querySelector('video')
-  const { src, hrefSrc, markerWins, elementor } = resolveSource(el)
+  const { src, hrefSrc, hrefIsPoster, payload } = resolveSource(el, adapter)
   const data: ISlideData = {
     key: el.getAttribute(ATTR_ID) ?? normalizeUrlKey(src, el.ownerDocument.baseURI),
-    type: resolveType(el, src, containedVideo, elementor),
+    type: resolveType(el, src, containedVideo, payload, adapter),
     src
   }
   // A trigger <img> on a VIDEO slide is a poster, not the player: its aspect
@@ -285,7 +260,7 @@ export function extractSlideData(el: HTMLElement): ISlideData {
   // Vimeo link boxed the embed in portrait, where the player letterboxed
   // itself. A wrapped <video> still counts — that IS the thing being opened.
   readDims(data, el, data.type === 'video' ? containedVideo : (img ?? containedVideo))
-  applyElementorOverrides(data, elementor)
+  applyPayloadOverrides(data, payload)
   // No dims from anywhere (background-image div slides, SVG attachments
   // without WP meta): mark guessed with NO interim here — extraction records
   // truth, the mapping layer supplies pswp's required box, and the natural
@@ -297,12 +272,12 @@ export function extractSlideData(el: HTMLElement): ISlideData {
   if (msrc) {
     data.msrc = msrc
   }
-  // The marker anchor's href IS the poster — an author-chosen placeholder,
-  // set before the video path can derive a generic one from the embed id.
-  if (!data.msrc && markerWins && hrefSrc) {
+  // An href the host calls a poster is an author-chosen placeholder, set
+  // before the video path can derive a generic one from the embed id.
+  if (!data.msrc && hrefIsPoster && hrefSrc) {
     data.msrc = hrefSrc
   }
-  readText(data, el, img, containedVideo)
+  readText(data, el, img, containedVideo, adapter)
   if (data.type === 'video') {
     readVideoData(data, el)
   }

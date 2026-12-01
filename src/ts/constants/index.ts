@@ -22,7 +22,6 @@ export {
 export { DEFAULT_OPTIONS } from './defaults'
 export {
   CANDIDATE_SELECTOR,
-  CLONE_SELECTOR,
-  WC_GALLERY_SELECTOR
+  CLONE_SELECTOR
 } from './selectors'
 export { FRAME_60, MAX_STEP_DT } from './timing'

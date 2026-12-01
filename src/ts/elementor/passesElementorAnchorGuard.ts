@@ -1,5 +1,5 @@
-import { ELEMENTOR_ATTR_LIGHTBOX_VIDEO } from '../constants/elementorAttributes'
 import { isTagElement } from '../utils/isTagElement'
+import { ELEMENTOR_ATTR_LIGHTBOX_VIDEO } from './elementorAttributes'
 
 // Elementor's regex verbatim (lightbox-manager.js isLightboxLink), anchored:
 // a `?` anywhere before the extension breaks [^?]+, so /redirect.php?x=a.jpg

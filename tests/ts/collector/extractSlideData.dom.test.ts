@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 
 import { extractSlideData } from '@ts/collector/extractSlideData'
+import { elementorAdapter } from '@ts/elementor/elementorAdapter'
 import { describe, expect, it, vi } from 'vitest'
 
 function anchor(html: string): HTMLElement {
@@ -33,7 +34,7 @@ describe('extractSlideData', () => {
         <img src="https://example.com/thumb.jpg" width="600" height="400" alt="A photo" />
       </a>
     `)
-    const data = extractSlideData(el)
+    const data = extractSlideData(el, elementorAdapter)
     expect(data.type).toBe('image')
     expect(data.src).toBe('https://example.com/full.jpg')
     expect(data.width).toBe(2400)
@@ -47,7 +48,9 @@ describe('extractSlideData', () => {
       <a href="https://example.com/full.jpg" data-arts-lightbox
          data-arts-lightbox-thumb="https://example.com/thumb-medium.jpg">Open</a>
     `)
-    expect(extractSlideData(text).msrc).toBe('https://example.com/thumb-medium.jpg')
+    expect(extractSlideData(text, elementorAdapter).msrc).toBe(
+      'https://example.com/thumb-medium.jpg'
+    )
 
     const wrapped = anchor(`
       <a href="https://example.com/full.jpg" data-arts-lightbox
@@ -55,7 +58,9 @@ describe('extractSlideData', () => {
         <img src="https://example.com/inline.jpg" width="600" height="400" alt="" />
       </a>
     `)
-    expect(extractSlideData(wrapped).msrc).toBe('https://example.com/authored.jpg')
+    expect(extractSlideData(wrapped, elementorAdapter).msrc).toBe(
+      'https://example.com/authored.jpg'
+    )
   })
 
   it('leaves a poster-less wrapped video without a thumbnail when no frame is decoded', () => {
@@ -64,7 +69,7 @@ describe('extractSlideData', () => {
         <video src="https://example.com/clip.mp4" width="1920" height="1080" muted></video>
       </a>
     `)
-    expect(extractSlideData(el).msrc).toBeUndefined()
+    expect(extractSlideData(el, elementorAdapter).msrc).toBeUndefined()
   })
 
   it('uses a decoded poster-less video frame as its thumbnail', () => {
@@ -82,7 +87,7 @@ describe('extractSlideData', () => {
       'data:image/jpeg;base64,frame'
     )
 
-    expect(extractSlideData(el).msrc).toBe('data:image/jpeg;base64,frame')
+    expect(extractSlideData(el, elementorAdapter).msrc).toBe('data:image/jpeg;base64,frame')
     expect(drawImage).toHaveBeenCalledWith(video, 0, 0, 320, 180)
   })
 
@@ -100,7 +105,7 @@ describe('extractSlideData', () => {
       throw new DOMException('Tainted canvas')
     })
 
-    expect(extractSlideData(el).msrc).toBeUndefined()
+    expect(extractSlideData(el, elementorAdapter).msrc).toBeUndefined()
   })
 
   it('falls back to img dimension attributes when data attrs are absent', () => {
@@ -109,7 +114,7 @@ describe('extractSlideData', () => {
         <img src="t.jpg" width="600" height="400" alt="" />
       </a>
     `)
-    const data = extractSlideData(el)
+    const data = extractSlideData(el, elementorAdapter)
     expect(data.width).toBe(600)
     expect(data.height).toBe(400)
   })
@@ -122,7 +127,7 @@ describe('extractSlideData', () => {
         data-elementor-lightbox-video="https://www.youtube.com/embed/aqz-KE-bpKQ"
       >watch</a>
     `)
-    const data = extractSlideData(el)
+    const data = extractSlideData(el, elementorAdapter)
     expect(data.type).toBe('video')
     expect(data.src).toBe('https://www.youtube.com/embed/aqz-KE-bpKQ')
     expect(data.videoEmbed).toBe('youtube')
@@ -137,7 +142,7 @@ describe('extractSlideData', () => {
         <img src="t.jpg" alt="" />
       </a>
     `)
-    const data = extractSlideData(both)
+    const data = extractSlideData(both, elementorAdapter)
     expect(data.caption).toBe('The title')
     expect(data.description).toBe('The description')
 
@@ -150,7 +155,7 @@ describe('extractSlideData', () => {
         <img src="t.jpg" alt="From alt" />
       </a>
     `)
-    const only = extractSlideData(described)
+    const only = extractSlideData(described, elementorAdapter)
     expect(only.caption).toBe('From alt')
     expect(only.description).toBe('Only a description')
   })
@@ -163,7 +168,7 @@ describe('extractSlideData', () => {
         <img src="t.jpg" alt="" />
       </a>
     `)
-    expect(extractSlideData(ours).description).toBe('Ours')
+    expect(extractSlideData(ours, elementorAdapter).description).toBe('Ours')
 
     const bare = anchor(`
       <figure>
@@ -171,7 +176,7 @@ describe('extractSlideData', () => {
         <figcaption>A figcaption</figcaption>
       </figure>
     `)
-    expect(extractSlideData(bare).description).toBeUndefined()
+    expect(extractSlideData(bare, elementorAdapter).description).toBeUndefined()
   })
 
   it('marks a dimension-less image slide for the natural upgrade', () => {
@@ -183,7 +188,7 @@ describe('extractSlideData', () => {
         <div style="background-image: url('https://example.com/full.png')"></div>
       </a>
     `)
-    const data = extractSlideData(el)
+    const data = extractSlideData(el, elementorAdapter)
     expect(data.type).toBe('image')
     expect(data.width).toBeUndefined()
     expect(data.dimsGuessed).toBe(true)
@@ -199,7 +204,7 @@ describe('extractSlideData', () => {
         <figcaption>From figcaption</figcaption>
       </figure>
     `)
-    expect(extractSlideData(stamped).caption).toBe('From Elementor')
+    expect(extractSlideData(stamped, elementorAdapter).caption).toBe('From Elementor')
 
     const ours = anchor(`
       <a href="https://example.com/a.jpg" data-arts-lightbox data-arts-lightbox-caption="Ours"
@@ -207,7 +212,7 @@ describe('extractSlideData', () => {
         <img src="t.jpg" alt="" />
       </a>
     `)
-    expect(extractSlideData(ours).caption).toBe('Ours')
+    expect(extractSlideData(ours, elementorAdapter).caption).toBe('Ours')
   })
 
   it('prefers the caption attribute, then figcaption, then alt', () => {
@@ -219,7 +224,7 @@ describe('extractSlideData', () => {
         <figcaption>From figcaption</figcaption>
       </figure>
     `)
-    expect(extractSlideData(attr).caption).toBe('From attr')
+    expect(extractSlideData(attr, elementorAdapter).caption).toBe('From attr')
 
     const fig = anchor(`
       <figure>
@@ -229,14 +234,14 @@ describe('extractSlideData', () => {
         <figcaption>From figcaption</figcaption>
       </figure>
     `)
-    expect(extractSlideData(fig).caption).toBe('From figcaption')
+    expect(extractSlideData(fig, elementorAdapter).caption).toBe('From figcaption')
 
     const alt = anchor(`
       <a href="https://example.com/a.jpg" data-arts-lightbox>
         <img src="t.jpg" alt="From alt" />
       </a>
     `)
-    expect(extractSlideData(alt).caption).toBe('From alt')
+    expect(extractSlideData(alt, elementorAdapter).caption).toBe('From alt')
   })
 
   it('derives the canonical key from data-id, else the normalized URL', () => {
@@ -245,14 +250,16 @@ describe('extractSlideData', () => {
         <img src="t.jpg" alt="" />
       </a>
     `)
-    expect(extractSlideData(explicit).key).toBe('my-slide')
+    expect(extractSlideData(explicit, elementorAdapter).key).toBe('my-slide')
 
     const normalized = anchor(`
       <a href="https://example.com/a.jpg?utm_source=x&w=1200#section" data-arts-lightbox>
         <img src="t.jpg" alt="" />
       </a>
     `)
-    expect(extractSlideData(normalized).key).toBe('https://example.com/a.jpg?w=1200')
+    expect(extractSlideData(normalized, elementorAdapter).key).toBe(
+      'https://example.com/a.jpg?w=1200'
+    )
   })
 
   it('extracts video slides with provider info', () => {
@@ -261,7 +268,7 @@ describe('extractSlideData', () => {
         <img src="t.jpg" alt="" />
       </a>
     `)
-    const data = extractSlideData(yt)
+    const data = extractSlideData(yt, elementorAdapter)
     expect(data.type).toBe('video')
     expect(data.videoEmbed).toBe('youtube')
     expect(data.videoSrc).toBe('https://youtu.be/dQw4w9WgXcQ')
@@ -277,7 +284,7 @@ describe('extractSlideData', () => {
       </a>
     `
     const el = document.querySelector('a[data-arts-lightbox]') as HTMLElement
-    const data = extractSlideData(el)
+    const data = extractSlideData(el, elementorAdapter)
     expect(data.type).toBe('video')
     expect(data.src).toContain('/bg.mp4')
     expect(data.width).toBe(2528)
@@ -294,7 +301,7 @@ describe('extractSlideData', () => {
         <img src="pi-01-01.jpg" width="1400" height="1648" alt="" />
       </a>
     `)
-    const data = extractSlideData(el)
+    const data = extractSlideData(el, elementorAdapter)
 
     expect(data.type).toBe('video')
     expect(data.width).toBeUndefined()
@@ -310,7 +317,7 @@ describe('extractSlideData', () => {
         <img src="t.jpg" width="1400" height="1648" alt="" />
       </a>
     `)
-    const data = extractSlideData(el)
+    const data = extractSlideData(el, elementorAdapter)
 
     expect(data.width).toBe(1080)
     expect(data.height).toBe(1920)
@@ -322,14 +329,14 @@ describe('extractSlideData', () => {
         <img src="t.jpg" alt="" />
       </a>
     `)
-    expect(extractSlideData(vimeo).videoHash).toBe('701316cc64')
+    expect(extractSlideData(vimeo, elementorAdapter).videoHash).toBe('701316cc64')
 
     const yt = anchor(`
       <a href="https://youtu.be/dQw4w9WgXcQ?t=90" data-arts-lightbox>
         <img src="t.jpg" alt="" />
       </a>
     `)
-    expect(extractSlideData(yt).videoStart).toBe(90)
+    expect(extractSlideData(yt, elementorAdapter).videoStart).toBe(90)
   })
 
   it('resolves html slide content from the referenced selector', () => {
@@ -343,7 +350,7 @@ describe('extractSlideData', () => {
     el.setAttribute('data-arts-lightbox-type', 'html')
     el.setAttribute('data-arts-lightbox-html', '#content-src')
     document.body.appendChild(el)
-    const data = extractSlideData(el)
+    const data = extractSlideData(el, elementorAdapter)
     expect(data.type).toBe('html')
     expect(data.html).toContain('Inline content')
   })
@@ -355,7 +362,9 @@ describe('extractSlideData', () => {
 
     // A bare link to YouTube has nothing to borrow — without this it renders
     // as an index number in the thumbnail strip.
-    expect(extractSlideData(el).msrc).toBe('https://i.ytimg.com/vi/dQw4w9WgXcQ/mqdefault.jpg')
+    expect(extractSlideData(el, elementorAdapter).msrc).toBe(
+      'https://i.ytimg.com/vi/dQw4w9WgXcQ/mqdefault.jpg'
+    )
   })
 
   it('never overrides a thumbnail the author supplied', () => {
@@ -367,8 +376,8 @@ describe('extractSlideData', () => {
     el.appendChild(img)
 
     // currentSrc resolves to an absolute URL, so match the tail.
-    expect(extractSlideData(el).msrc).toMatch(/\/mine\.jpg$/)
-    expect(extractSlideData(el).msrc).not.toContain('ytimg')
+    expect(extractSlideData(el, elementorAdapter).msrc).toMatch(/\/mine\.jpg$/)
+    expect(extractSlideData(el, elementorAdapter).msrc).not.toContain('ytimg')
   })
 
   // Vimeo's poster is not derivable, so extraction stays synchronous and hands
@@ -377,7 +386,7 @@ describe('extractSlideData', () => {
     const el = document.createElement('a')
     el.setAttribute('href', 'https://vimeo.com/123456789/abc1234567')
     el.setAttribute('data-arts-lightbox', '')
-    const data = extractSlideData(el)
+    const data = extractSlideData(el, elementorAdapter)
 
     expect(data.msrc).toBeUndefined()
     expect(data.videoEmbed).toBe('vimeo')
@@ -397,17 +406,17 @@ describe('WooCommerce live media data', () => {
     `
     const el = document.querySelector('a') as HTMLAnchorElement
     const img = el.querySelector('img') as HTMLImageElement
-    expect(extractSlideData(el).caption).toBe('Base')
+    expect(extractSlideData(el, elementorAdapter).caption).toBe('Base')
 
     el.href = '/variation.jpg'
     img.setAttribute('data-caption', '<strong>Variation</strong> &amp; detail')
     img.alt = 'Variation alt'
-    const updated = extractSlideData(el)
+    const updated = extractSlideData(el, elementorAdapter)
     expect(updated.src).toBe('/variation.jpg')
     expect(updated.caption).toBe('Variation & detail')
 
     el.setAttribute('data-arts-lightbox-caption', 'Authored')
-    expect(extractSlideData(el).caption).toBe('Authored')
+    expect(extractSlideData(el, elementorAdapter).caption).toBe('Authored')
   })
 
   it('uses WooCommerce video metadata even for an extensionless URL', () => {
@@ -423,12 +432,34 @@ describe('WooCommerce live media data', () => {
     `
     const el = document.querySelector('a') as HTMLAnchorElement
     const video = el.querySelector('video') as HTMLVideoElement
-    const data = extractSlideData(el)
+    const data = extractSlideData(el, elementorAdapter)
     expect(data.type).toBe('video')
     expect(data.caption).toBe('Behind the scenes')
     expect(data.msrc).toMatch(/\/poster\.jpg$/)
 
     video.removeAttribute('data-caption')
-    expect(extractSlideData(el).caption).toBe('Video label')
+    expect(extractSlideData(el, elementorAdapter).caption).toBe('Video label')
+  })
+})
+
+describe('without an adapter', () => {
+  it('reads only our own vocabulary, whatever else a trigger carries', () => {
+    document.body.innerHTML = `
+      <div class="arts-lightbox-wc-gallery">
+        <div class="woocommerce-product-gallery__image">
+          <a href="/stream?file=7" data-arts-lightbox
+            data-elementor-lightbox-title="Elementor title"
+            data-elementor-lightbox-description="Elementor description"
+            data-elementor-lightbox-video="https://www.youtube.com/watch?v=dQw4w9WgXcQ">
+            <video data-caption="Woo caption" aria-label="Label"></video>
+          </a>
+        </div>
+      </div>
+    `
+    const data = extractSlideData(document.querySelector('a') as HTMLElement)
+    expect(data.src).toBe('/stream?file=7')
+    expect(data.type).toBe('image')
+    expect(data.caption).toBe('Label')
+    expect(data.description).toBeUndefined()
   })
 })

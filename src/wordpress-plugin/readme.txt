@@ -104,6 +104,10 @@ Elementor's native lightbox returns exactly as it was, and so does WooCommerce's
 
 == Changelog ==
 
+= 1.0.12 =
+
+* improved: sites built without WordPress can load the lightbox without its Elementor and WooCommerce code; the plugin claims the same links as before.
+
 = 1.0.11 – December 1, 2026 =
 
 * improved: the lightbox stylesheet shared with sites built without WordPress no longer carries WordPress admin bar rules; the plugin's own stylesheet is unchanged.
