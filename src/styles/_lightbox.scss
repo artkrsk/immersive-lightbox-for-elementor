@@ -1,3 +1,6 @@
+// Set by the plugin's entry (elementor.scss); the neutral index.scss leaves it off.
+$wordpress: false !default;
+
 @layer arts-lightbox {
   // Scoped to our host: the class names are PhotoSwipe's, and a second
   // PhotoSwipe on the page (WooCommerce ships one) must not take our rules.
@@ -16,13 +19,16 @@
     // while the close-flight detached to `body` reaches it only through
     // inheritance. Accepted edge: a theme element at 99998+ could cover the
     // lightbox for logged-in users. The first one is on body itself, so it
-    // sits outside the host scope.
-    @at-root body.admin-bar {
-      --pswp-root-z-index: 99997;
-    }
+    // sits outside the host scope. Only a WordPress page can match them, so
+    // they print only in the plugin's sheet (elementor.scss), in this spot.
+    @if $wordpress {
+      @at-root body.admin-bar {
+        --pswp-root-z-index: 99997;
+      }
 
-    body.admin-bar & .pswp {
-      --pswp-root-z-index: 99997;
+      body.admin-bar & .pswp {
+        --pswp-root-z-index: 99997;
+      }
     }
 
     // The four layers, bottom to top, named in one place so paint order is a
