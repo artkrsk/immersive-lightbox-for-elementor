@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { resolveElementorSource } from '@ts/collector/resolveElementorSource'
+import { resolveElementorSource } from '@ts/elementor/resolveElementorSource'
 import { describe, expect, it } from 'vitest'
 
 function overlay(payload: unknown): HTMLElement {

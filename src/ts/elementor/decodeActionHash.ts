@@ -1,4 +1,4 @@
-import { isLightboxActionHash } from '../elementor/isLightboxActionHash'
+import { isLightboxActionHash } from './isLightboxActionHash'
 
 /**
  * The settings payload of a lightbox action hash — images carry

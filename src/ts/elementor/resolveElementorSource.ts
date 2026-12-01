@@ -1,10 +1,7 @@
-import {
-  ELEMENTOR_ATTR_LIGHTBOX_JSON,
-  ELEMENTOR_ATTR_LIGHTBOX_VIDEO
-} from '../elementor/elementorAttributes'
-import type { TSlideType } from '../types/TSlideType'
+import { detectSlideType } from '../collector/detectSlideType'
+import type { IAdapterPayload } from '../interfaces/IAdapterPayload'
 import { decodeActionHash } from './decodeActionHash'
-import { detectSlideType } from './detectSlideType'
+import { ELEMENTOR_ATTR_LIGHTBOX_JSON, ELEMENTOR_ATTR_LIGHTBOX_VIDEO } from './elementorAttributes'
 
 // Elementor's aspect_ratio control values are the two ratio terms
 // concatenated; scaled to ~1000-unit layout dims for a fit-only slide.
@@ -18,15 +15,7 @@ const ASPECT_DIMS: Record<string, [number, number]> = {
   '219': [2100, 900]
 }
 
-interface IResolved {
-  src: string
-  type: TSlideType
-  autoplay?: boolean
-  width?: number
-  height?: number
-}
-
-function fromVideoPayload(data: Record<string, unknown>): IResolved | null {
+function fromVideoPayload(data: Record<string, unknown>): IAdapterPayload | null {
   if (typeof data.url !== 'string' || !data.url) {
     return null
   }
@@ -44,7 +33,7 @@ function fromVideoPayload(data: Record<string, unknown>): IResolved | null {
   }
 }
 
-function fromJsonAttribute(raw: string): IResolved | null {
+function fromJsonAttribute(raw: string): IAdapterPayload | null {
   let payload: unknown
   try {
     payload = JSON.parse(raw)
@@ -58,7 +47,7 @@ function fromJsonAttribute(raw: string): IResolved | null {
   return data.type === 'video' ? fromVideoPayload(data) : null
 }
 
-function fromActionHash(href: string): IResolved | null {
+function fromActionHash(href: string): IAdapterPayload | null {
   const hash = decodeActionHash(href)
   if (!hash) {
     return null
@@ -83,7 +72,7 @@ function fromActionHash(href: string): IResolved | null {
  * anything unusable; the collector drops such candidates instead of
  * building a blank slide.
  */
-export function resolveElementorSource(el: HTMLElement): IResolved | null {
+export function resolveElementorSource(el: HTMLElement): IAdapterPayload | null {
   // Pro Media Carousel video slides: the marker attribute IS the video
   // signal (Elementor's own reader keys on exactly this), href = poster.
   const markerVideo = el.getAttribute(ELEMENTOR_ATTR_LIGHTBOX_VIDEO)

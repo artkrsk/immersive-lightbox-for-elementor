@@ -3,7 +3,7 @@ import { resolveOpenRequest } from '../collector/resolveOpenRequest'
 import { registerContent } from '../content/registerContent'
 import { lockPageScroll } from '../interaction/scrollLock'
 import type { ILightboxApi, ILightboxRootPublisher, IOpenRequest, IOptions } from '../interfaces'
-import type { ITriggerAdapter } from '../interfaces/ITriggerAdapter'
+import type { ILightboxAdapter } from '../interfaces/ILightboxAdapter'
 import { attachOpenTransition } from '../transition/transitionEngine'
 import { registerUi } from '../ui/registerUi'
 import { measureAdminBarOffset } from '../utils/measureAdminBarOffset'
@@ -22,7 +22,7 @@ export function createOpener(deps: {
   opts: IOptions
   publisher?: ILightboxRootPublisher | undefined
   /** The host's markup beyond our own vocabulary; absent on a neutral page. */
-  adapter?: ITriggerAdapter | undefined
+  adapter?: ILightboxAdapter | undefined
   /** The navigation surface handed on to the UI layer. */
   api: ILightboxApi
   /** Routed through the engine api so the close choreography applies. */

@@ -1,4 +1,4 @@
-import { decodeActionHash } from '@ts/collector/decodeActionHash'
+import { decodeActionHash } from '@ts/elementor/decodeActionHash'
 import { describe, expect, it } from 'vitest'
 
 /** Builds the href exactly like Elementor's PHP: '#'.rawurlencode(...). */

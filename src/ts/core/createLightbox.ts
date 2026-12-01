@@ -1,7 +1,7 @@
 import { VERSION } from '../constants/version'
 import { attachHoverPrefetch } from '../interaction/hoverPrefetch'
 import type { ILightbox, ILightboxApi, ILightboxLifecycle, IOptions } from '../interfaces'
-import type { ITriggerAdapter } from '../interfaces/ITriggerAdapter'
+import type { ILightboxAdapter } from '../interfaces/ILightboxAdapter'
 import type { TDeepPartial } from '../types'
 import { audioFocus } from '../video/audioFocus'
 import { attachDelegation } from './attachDelegation'
@@ -19,7 +19,7 @@ export function createLightbox(options?: TDeepPartial<IOptions>): ILightbox {
 export function createLightboxWithLifecycle(
   options?: TDeepPartial<IOptions>,
   hooks?: ILightboxLifecycle,
-  adapter?: ITriggerAdapter
+  adapter?: ILightboxAdapter
 ): ILightbox {
   const opts: IOptions = mergeOptions(options)
   let detachDelegation: (() => void) | null = null

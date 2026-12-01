@@ -1,8 +1,8 @@
 import { markCandidates } from '../collector/markCandidates'
 import type { ILightbox } from '../interfaces/ILightbox'
+import type { ILightboxAdapter } from '../interfaces/ILightboxAdapter'
 import type { ILightboxApp } from '../interfaces/ILightboxApp'
 import type { ILightboxAppOptions } from '../interfaces/ILightboxAppOptions'
-import type { ITriggerAdapter } from '../interfaces/ITriggerAdapter'
 import { createLightboxWithLifecycle } from './createLightbox'
 import { getLightboxGlobal } from './lightboxGlobal'
 import { openFromHash } from './openFromHash'
@@ -15,7 +15,7 @@ export function createLightboxApp(appOptions?: ILightboxAppOptions): ILightboxAp
 /** The app with a host's adapter; the plugin's entries bind its own. */
 export function composeLightboxApp(
   { options, signal }: ILightboxAppOptions = {},
-  adapter?: ITriggerAdapter
+  adapter?: ILightboxAdapter
 ): ILightboxApp {
   const lifetime = new AbortController()
   let started = false

@@ -1,6 +1,5 @@
-import { WC_GALLERY_SELECTOR } from '../elementor/selectors'
 import type { ICandidate, IGallery, IOptions } from '../interfaces'
-import type { ITriggerAdapter } from '../interfaces/ITriggerAdapter'
+import type { ILightboxAdapter } from '../interfaces/ILightboxAdapter'
 import { findCandidates } from './findCandidates'
 
 function galleryFor(
@@ -45,7 +44,7 @@ export function buildGalleries(
   root: ParentNode,
   opts: IOptions['gallery'],
   nativeFallback = false,
-  adapter?: ITriggerAdapter
+  adapter?: ILightboxAdapter
 ): IGallery[] {
   const candidates = findCandidates(root, nativeFallback, adapter)
   const galleries: IGallery[] = []
@@ -61,9 +60,7 @@ export function buildGalleries(
       gallery = galleryFor(galleries, byBucket, `group:${candidate.groupId}`, candidate.groupId)
     } else {
       const bucket =
-        candidate.element.closest(WC_GALLERY_SELECTOR) ??
-        candidate.element.parentElement ??
-        candidate.element
+        adapter?.bucket(candidate.element) ?? candidate.element.parentElement ?? candidate.element
       gallery = galleryFor(galleries, byBucket, bucket, `gallery-${++generated}`)
     }
     if (candidate.isClone) {
