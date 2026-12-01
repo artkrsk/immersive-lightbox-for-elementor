@@ -83,7 +83,7 @@ export function composeLightboxApp(
           }
           document.dispatchEvent(new CustomEvent('arts-lightbox:ready', { detail: instance }))
           if (!lifetime.signal.aborted && hub.get() === instance) {
-            openFromHash(instance)
+            openFromHash(instance, adapter)
           }
         }
         if (document.readyState === 'loading') {

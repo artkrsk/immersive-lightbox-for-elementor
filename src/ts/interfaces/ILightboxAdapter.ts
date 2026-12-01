@@ -22,4 +22,10 @@ export interface ILightboxAdapter extends ITriggerAdapter {
   groupId(el: HTMLElement): string | null
   /** The container that buckets an ungrouped trigger instead of its parent. */
   bucket(el: HTMLElement): Element | null
+  /** The element a deep link in `location.hash` opens on load. */
+  findDeepLink(hash: string): HTMLElement | null
+  /** Something the host paints over the trigger, so no flight launches or lands there. */
+  coversSource(el: HTMLElement): boolean
+  /** Pixels a bar of the host's takes from the top of the viewport, read per call. */
+  topInset(): number
 }

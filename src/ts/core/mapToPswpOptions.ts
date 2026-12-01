@@ -2,7 +2,6 @@ import type { IGallery, IOptions, ISlideData } from '../interfaces'
 import type { PhotoSwipeOptions, SlideData } from '../photoswipe/photoswipe'
 import type ZoomLevel from '../photoswipe/slide/zoom-level'
 import { MAX_IMAGE_WIDTH } from '../photoswipe/slide/zoom-level'
-import { measureAdminBarOffset } from '../utils/measureAdminBarOffset'
 
 function toPswpSlide(slide: ISlideData): SlideData {
   // ISlideData is a field-compatible superset of PhotoSwipe's SlideData
@@ -86,7 +85,8 @@ function zoomLevels(
 export function mapToPswpOptions(
   opts: IOptions,
   gallery: IGallery,
-  index: number
+  index: number,
+  topInset: () => number = () => 0
 ): PhotoSwipeOptions {
   const options: PhotoSwipeOptions = {
     dataSource: gallery.slides.map(toPswpSlide),
@@ -109,7 +109,7 @@ export function mapToPswpOptions(
     // Slides center in the region the admin bar leaves visible — the bar
     // floats above the lightbox (z-drop in _lightbox.scss), and pswp
     // re-evaluates this on every updateSize, so resizes track for free.
-    paddingFn: () => ({ top: measureAdminBarOffset(), bottom: 0, left: 0, right: 0 }),
+    paddingFn: () => ({ top: topInset(), bottom: 0, left: 0, right: 0 }),
     loop: opts.gallery.loop,
     counter: false,
     zoom: false,

@@ -8,6 +8,8 @@ import {
   ELEMENTOR_ATTR_TITLE
 } from './elementorAttributes'
 import { elementorTriggers } from './elementorTriggers'
+import { findDeepLink } from './findDeepLink'
+import { measureAdminBarOffset } from './measureAdminBarOffset'
 import { resolveElementorSource } from './resolveElementorSource'
 import { WC_GALLERY_SELECTOR } from './selectors'
 
@@ -78,5 +80,16 @@ export const elementorAdapter: ILightboxAdapter = {
   },
   bucket(el) {
     return el.closest(WC_GALLERY_SELECTOR)
-  }
+  },
+  findDeepLink,
+  // jquery.zoom appends `img.zoomImg` beside the anchor and fades its opacity
+  // inline: while it shows, its magnified crop covers the trigger.
+  coversSource(el) {
+    const zoom = el.closest('.woocommerce-product-gallery__image')?.querySelector('img.zoomImg')
+    if (!zoom) {
+      return false
+    }
+    return Number.parseFloat(getComputedStyle(zoom).opacity) > 0
+  },
+  topInset: measureAdminBarOffset
 }

@@ -29,7 +29,7 @@ function mountCloseFlight(
   // image slide while owning no visual, and the photo morphed down into the
   // button on close. This is the rule the open already applies
   // (`openSource.src`), so a close now flies exactly where its own open flew.
-  if (!closeSource.src || !slideFlies(slideData, sourceEl)) {
+  if (!closeSource.src || !slideFlies(slideData, sourceEl, ctx.req.adapter)) {
     return false
   }
   // The full-size image is what's on screen — paint the flight with it

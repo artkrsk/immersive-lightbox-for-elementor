@@ -6,7 +6,6 @@ import type { ILightboxApi, ILightboxRootPublisher, IOpenRequest, IOptions } fro
 import type { ILightboxAdapter } from '../interfaces/ILightboxAdapter'
 import { attachOpenTransition } from '../transition/transitionEngine'
 import { registerUi } from '../ui/registerUi'
-import { measureAdminBarOffset } from '../utils/measureAdminBarOffset'
 import { attachInteractions } from './attachInteractions'
 import { attachLightboxEvents } from './attachLightboxEvents'
 import { attachModal } from './attachModal'
@@ -58,7 +57,10 @@ export function createOpener(deps: {
       // slide area follows via paddingFn). Scroll is locked while open, so
       // the value only moves on resize.
       const stampAdminBar = (): void => {
-        pswp.element?.style.setProperty('--arts-lightbox-admin-bar', `${measureAdminBarOffset()}px`)
+        pswp.element?.style.setProperty(
+          '--arts-lightbox-admin-bar',
+          `${deps.adapter?.topInset() ?? 0}px`
+        )
       }
       pswp.on('firstUpdate', () => {
         unlock = lockPageScroll()
@@ -112,6 +114,9 @@ export function createOpener(deps: {
       const req = resolveOpenRequest(el, galleries)
       if (!req) {
         return false
+      }
+      if (deps.adapter) {
+        req.adapter = deps.adapter
       }
       openRequest(req, point)
       return true
