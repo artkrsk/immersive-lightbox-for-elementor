@@ -174,6 +174,69 @@ const instance = Provider.createLightbox(); if (instance.version !== ${JSON.stri
     `)
   })
 
+  it('bundles the neutral entries without the Elementor and WooCommerce adapter', async () => {
+    const markup = [
+      'data-elementor',
+      'elementor-action',
+      'data-e-action-hash',
+      'woocommerce',
+      'wc-gallery',
+      'zoomImg',
+      'wpadminbar'
+    ]
+    const found = (code: string) => markup.filter((name) => code.includes(name))
+    const pairs = [
+      [`${packageName}/neutral`, packageName, markup],
+      [
+        `${packageName}/neutral/gate`,
+        `${packageName}/gate`,
+        ['data-elementor', 'elementor-action', 'woocommerce', 'wc-gallery']
+      ]
+    ] as const
+    for (const [neutral, plugin, pluginMarkup] of pairs) {
+      const result = await bundle(neutral, { 'import.meta.env.DEV': 'false' })
+      expect(
+        Object.keys(result.metafile.inputs).filter((path) =>
+          /src\/ts\/(?:elementor|wordpress)\//.test(path)
+        )
+      ).toEqual([])
+      expect(found(result.outputFiles[0]?.text ?? '')).toEqual([])
+      // The plugin's entries keep the whole adapter: it cannot drop out unnoticed.
+      const adapted = await bundle(plugin, { 'import.meta.env.DEV': 'false' })
+      expect(found(adapted.outputFiles[0]?.text ?? '')).toEqual(pluginMarkup)
+    }
+  })
+
+  it('keeps the neutral entries passive, the neutral gate engine-free, and both typed', async () => {
+    const gate = await bundle(`${packageName}/neutral/gate`)
+    expect(Object.keys(gate.metafile.inputs).join('\n')).not.toMatch(
+      /photoswipe|createLightbox\.ts|engineState|wordpress/
+    )
+    const gateContext: Record<string, unknown> = { AbortController }
+    runInNewContext(gate.outputFiles[0]?.text ?? '', gateContext)
+    expect(() =>
+      runInNewContext(
+        "Provider.createLightboxGate({ enabled: true, css: 'style.css', js: 'boot.js' })",
+        gateContext
+      )
+    ).not.toThrow()
+    const root = await bundle(`${packageName}/neutral`)
+    const context: Record<string, unknown> = { structuredClone, AbortController }
+    runInNewContext(root.outputFiles[0]?.text ?? '', context)
+    expect(runInNewContext('Provider.createLightbox().version', context)).toBe(version)
+    expect(() => runInNewContext('Provider.createLightboxApp()', context)).not.toThrow()
+    compileTypes(`import { createLightbox, createLightboxApp, type ILightbox } from '@arts/immersive-lightbox/neutral'
+      import { createLightboxGate } from '@arts/immersive-lightbox/neutral/gate'
+      import type { ILightbox as Contract } from '@arts/immersive-lightbox/contract'
+      const accepts = (value: ILightbox): Contract => value
+      const gate = createLightboxGate({ enabled: true, css: 'style.css', load: async signal => {
+        createLightboxApp({ signal }).init()
+      } })
+      gate.init(); gate.destroy(); void accepts; void createLightbox
+      document.addEventListener('arts-lightbox:change', event => { const direction: 1 | -1 = event.detail.direction; void direction })
+    `)
+  })
+
   it('preserves manifest and extensionful source compatibility imports', async () => {
     const result = await bundle(`${packageName}/src/ts/index.ts`)
     expect(result.outputFiles[0]?.text).toContain('createLightbox')

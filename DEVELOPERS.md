@@ -500,6 +500,14 @@ The package root `@arts/immersive-lightbox` is passive and exports `createLightb
 source instead. Existing `/package.json`, `/src/ts/*`, and `/src/styles/*` paths remain available.
 Versions come from the included `composer.json`; neither entry requires a host version define.
 
+A page without Elementor or WooCommerce, such as a static HTML build whose triggers carry only the
+`data-arts-lightbox*` attributes, imports `@arts/immersive-lightbox/neutral` and
+`@arts/immersive-lightbox/neutral/gate` instead. They export the same names and types as the root
+and `/gate`, with the same `DocumentEventMap` augmentation, and recognise and read only that
+vocabulary: no Elementor or WooCommerce markup, no Elementor deep link, no WordPress admin-bar
+inset, and `elementor.nativeFallback` has no effect. The root and `/gate` are the same factories
+with the plugin's Elementor and WooCommerce adapter, so existing imports behave as before.
+
 `pnpm build:library` builds `dist/esm` and `dist/types` without running the WordPress build or
 syncing its assets. Pack the package after this command. Import `@arts/immersive-lightbox/styles.css`
 for the compiled stylesheet, or use `@use 'pkg:@arts/immersive-lightbox/styles.scss'` with Sass's

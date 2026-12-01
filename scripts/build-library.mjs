@@ -15,7 +15,13 @@ await rm(types, { recursive: true, force: true })
 await mkdir(esm, { recursive: true })
 await build({
   absWorkingDir: root,
-  entryPoints: { index: 'src/ts/index.ts', contract: 'src/ts/contract/index.ts', gate: 'src/ts/gate/index.ts' },
+  entryPoints: {
+    index: 'src/ts/index.ts',
+    contract: 'src/ts/contract/index.ts',
+    gate: 'src/ts/gate/index.ts',
+    neutral: 'src/ts/neutral/index.ts',
+    'neutral-gate': 'src/ts/neutral/gate.ts'
+  },
   outdir: esm,
   bundle: true,
   splitting: true,
@@ -34,7 +40,10 @@ await writeFile(config, JSON.stringify({
     declaration: true, emitDeclarationOnly: true, skipLibCheck: false, types: [],
     rootDir: '../src/ts', outDir: './types', resolveJsonModule: true
   },
-  files: ['../src/ts/index.ts', '../src/ts/contract/index.ts', '../src/ts/gate/index.ts']
+  files: [
+    '../src/ts/index.ts', '../src/ts/contract/index.ts', '../src/ts/gate/index.ts',
+    '../src/ts/neutral/index.ts', '../src/ts/neutral/gate.ts'
+  ]
 }))
 try {
   const result = spawnSync(process.execPath, [join(dirname(require.resolve('typescript/package.json')), 'bin/tsc'), '-p', config], {
@@ -43,7 +52,7 @@ try {
   if (result.status !== 0) { throw new Error('Library declaration emit failed') }
   await copyFile(join(root, 'src/ts/env.d.ts'), join(types, 'env.d.ts'))
   await copyFile(join(root, 'src/ts/contract/events.d.ts'), join(types, 'contract/events.d.ts'))
-  for (const [entry, reference] of [['index.d.ts', './contract/events.d.ts'], ['contract/index.d.ts', './events.d.ts'], ['gate/index.d.ts', '../contract/events.d.ts']]) {
+  for (const [entry, reference] of [['index.d.ts', './contract/events.d.ts'], ['contract/index.d.ts', './events.d.ts'], ['gate/index.d.ts', '../contract/events.d.ts'], ['neutral/index.d.ts', '../contract/events.d.ts'], ['neutral/gate.d.ts', '../contract/events.d.ts']]) {
     const path = join(types, entry)
     const declaration = await readFile(path, 'utf8')
     await writeFile(path, `/// <reference path="${reference}" />\n${declaration}`)
