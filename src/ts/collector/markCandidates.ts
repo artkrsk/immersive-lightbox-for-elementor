@@ -1,5 +1,7 @@
-import { ATTR_OFF, CANDIDATE_SELECTOR, LINK_CLASS } from '../constants'
+import { ATTR_OFF, LINK_CLASS } from '../constants'
 import { nudgeCursorFollower } from '../interaction/nudgeCursorFollower'
+import type { ITriggerAdapter } from '../interfaces/ITriggerAdapter'
+import { candidateSelector } from './candidateSelector'
 import { matchCandidateElement } from './matchCandidateElement'
 
 /**
@@ -17,11 +19,11 @@ import { matchCandidateElement } from './matchCandidateElement'
  * Returns how many candidates the page holds — the gate warms the engine off
  * this count rather than paying for a scan of its own.
  */
-export function markCandidates(nativeFallback: boolean): number {
-  const selector = nativeFallback ? `${CANDIDATE_SELECTOR}, a[href]` : CANDIDATE_SELECTOR
+export function markCandidates(nativeFallback: boolean, adapter?: ITriggerAdapter): number {
+  const selector = candidateSelector(adapter, nativeFallback)
   const matched = new Set<Element>()
   for (const el of document.querySelectorAll(selector)) {
-    if (matchCandidateElement(el, nativeFallback) === el && !el.closest(`[${ATTR_OFF}]`)) {
+    if (matchCandidateElement(el, nativeFallback, adapter) === el && !el.closest(`[${ATTR_OFF}]`)) {
       matched.add(el)
     }
   }

@@ -1,5 +1,5 @@
-import { isLightboxActionHash } from '../collector/isLightboxActionHash'
-import { ELEMENTOR_ATTR_ACTION_HASH } from '../constants/elementorAttributes'
+import { ELEMENTOR_ATTR_ACTION_HASH } from '../elementor/elementorAttributes'
+import { isLightboxActionHash } from '../elementor/isLightboxActionHash'
 import type { ILightbox } from '../interfaces'
 
 /**

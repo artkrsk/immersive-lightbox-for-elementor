@@ -1,4 +1,4 @@
-import { createLightboxApp } from './core/createLightboxApp'
+import { createLightboxApp } from './elementor/createLightboxApp'
 import type { ILightboxBootScript } from './interfaces/ILightboxBootScript'
 
 const app = createLightboxApp({

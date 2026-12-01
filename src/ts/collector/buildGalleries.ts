@@ -1,5 +1,6 @@
-import { WC_GALLERY_SELECTOR } from '../constants'
+import { WC_GALLERY_SELECTOR } from '../elementor/selectors'
 import type { ICandidate, IGallery, IOptions } from '../interfaces'
+import type { ITriggerAdapter } from '../interfaces/ITriggerAdapter'
 import { findCandidates } from './findCandidates'
 
 function galleryFor(
@@ -43,9 +44,10 @@ function addCandidate(gallery: IGallery, candidate: ICandidate): void {
 export function buildGalleries(
   root: ParentNode,
   opts: IOptions['gallery'],
-  nativeFallback = false
+  nativeFallback = false,
+  adapter?: ITriggerAdapter
 ): IGallery[] {
-  const candidates = findCandidates(root, nativeFallback)
+  const candidates = findCandidates(root, nativeFallback, adapter)
   const galleries: IGallery[] = []
   const byBucket = new Map<unknown, IGallery>()
   const clones: Array<[IGallery, ICandidate]> = []

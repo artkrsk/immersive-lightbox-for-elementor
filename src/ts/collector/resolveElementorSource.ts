@@ -1,7 +1,7 @@
 import {
   ELEMENTOR_ATTR_LIGHTBOX_JSON,
   ELEMENTOR_ATTR_LIGHTBOX_VIDEO
-} from '../constants/elementorAttributes'
+} from '../elementor/elementorAttributes'
 import type { TSlideType } from '../types/TSlideType'
 import { decodeActionHash } from './decodeActionHash'
 import { detectSlideType } from './detectSlideType'

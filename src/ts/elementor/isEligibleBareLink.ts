@@ -1,5 +1,5 @@
 import { ATTR_OFF } from '../constants/attributes'
-import { ELEMENTOR_ATTR_OPEN_LIGHTBOX } from '../constants/elementorAttributes'
+import { ELEMENTOR_ATTR_OPEN_LIGHTBOX } from './elementorAttributes'
 import { passesElementorAnchorGuard } from './passesElementorAnchorGuard'
 
 /**

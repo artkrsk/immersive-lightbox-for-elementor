@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { isEligibleBareLink } from '@ts/collector/isEligibleBareLink'
+import { isEligibleBareLink } from '@ts/elementor/isEligibleBareLink'
 import { describe, expect, it } from 'vitest'
 
 function link(html: string): HTMLElement {

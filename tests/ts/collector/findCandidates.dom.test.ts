@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 
 import { findCandidates } from '@ts/collector/findCandidates'
+import { elementorTriggers } from '@ts/elementor/elementorTriggers'
 import { describe, expect, it } from 'vitest'
 
 describe('findCandidates', () => {
@@ -13,7 +14,7 @@ describe('findCandidates', () => {
         <a href="/nested-off.jpg" data-arts-lightbox><img src="n-t.jpg" alt="" /></a>
       </div>
     `
-    const candidates = findCandidates(document)
+    const candidates = findCandidates(document, false, elementorTriggers)
     expect(candidates.length).toBe(1)
     expect(candidates[0]?.data.src).toContain('/a.jpg')
   })
@@ -26,7 +27,7 @@ describe('findCandidates', () => {
       <a href="/marked.jpg" data-arts-lightbox data-arts-lightbox-clone><img src="t.jpg" alt="" /></a>
       <a href="/real.jpg" data-arts-lightbox><img src="t.jpg" alt="" /></a>
     `
-    const [swiper, marked, real] = findCandidates(document)
+    const [swiper, marked, real] = findCandidates(document, false, elementorTriggers)
     expect(swiper?.isClone).toBe(true)
     expect(marked?.isClone).toBe(true)
     expect(real?.isClone).toBe(false)
@@ -40,7 +41,7 @@ describe('findCandidates', () => {
       </div>
       <a href="/none.jpg" data-arts-lightbox><img src="t.jpg" alt="" /></a>
     `
-    const [own, inherited, none] = findCandidates(document)
+    const [own, inherited, none] = findCandidates(document, false, elementorTriggers)
     expect(own?.groupId).toBe('g-own')
     expect(inherited?.groupId).toBe('g-container')
     expect(none?.groupId).toBeNull()
@@ -54,7 +55,7 @@ describe('findCandidates', () => {
         <img src="so-t.jpg" alt="" />
       </a>
     `
-    const candidates = findCandidates(document)
+    const candidates = findCandidates(document, false, elementorTriggers)
     expect(candidates.length).toBe(1)
     expect(candidates[0]?.data.src).toContain('/stamped.jpg')
   })
@@ -74,7 +75,7 @@ describe('findCandidates', () => {
         <img src="poster.jpg" alt="" />
       </div>
     `
-    const candidates = findCandidates(document)
+    const candidates = findCandidates(document, false, elementorTriggers)
     expect(candidates.length).toBe(1)
     expect(candidates[0]?.data.src).toBe('https://example.com/clip.mp4')
     expect(candidates[0]?.data.type).toBe('video')
@@ -85,7 +86,7 @@ describe('findCandidates', () => {
       <template id="tpl"><p>hi</p></template>
       <div data-arts-lightbox data-arts-lightbox-type="html" data-arts-lightbox-html="#tpl"></div>
     `
-    const candidates = findCandidates(document)
+    const candidates = findCandidates(document, false, elementorTriggers)
     expect(candidates.length).toBe(1)
     expect(candidates[0]?.data.type).toBe('html')
   })
@@ -97,10 +98,12 @@ describe('findCandidates', () => {
       <a href="/page.html">not an image</a>
       <a href="/refused.jpg" data-elementor-open-lightbox="no"><img src="t.jpg" alt="" /></a>
     `
-    expect(findCandidates(document).map((c) => c.data.src)).toEqual(['/stamped.jpg'])
+    expect(findCandidates(document, false, elementorTriggers).map((c) => c.data.src)).toEqual([
+      '/stamped.jpg'
+    ])
     // One pass in DOM order — slide order inside a shared bucket must follow
     // the page, and a link matching both arms appears once.
-    expect(findCandidates(document, true).map((c) => c.data.src)).toEqual([
+    expect(findCandidates(document, true, elementorTriggers).map((c) => c.data.src)).toEqual([
       '/bare.jpg',
       '/stamped.jpg'
     ])
@@ -117,7 +120,7 @@ describe('findCandidates', () => {
       <a href="${lightbox}"><img src="t.jpg" alt="" /></a>
       <a href="${popup}">popup</a>
     `
-    const candidates = findCandidates(document)
+    const candidates = findCandidates(document, false, elementorTriggers)
     expect(candidates.length).toBe(1)
     expect(candidates[0]?.data.src).toBe('https://example.com/full.jpg')
     expect(candidates[0]?.data.type).toBe('image')
@@ -143,7 +146,7 @@ describe('findCandidates', () => {
         </a>
       </div>
     `
-    const [stamped, both, nested] = findCandidates(document)
+    const [stamped, both, nested] = findCandidates(document, false, elementorTriggers)
     expect(stamped?.groupId).toBe('w123')
     expect(both?.groupId).toBe('ours')
     // Our vocabulary wins even from an ancestor: the slideshow id on the

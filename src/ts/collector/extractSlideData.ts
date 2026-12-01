@@ -8,14 +8,14 @@ import {
   ATTR_LIGHTBOX,
   ATTR_THUMB,
   ATTR_TYPE,
-  ATTR_WIDTH,
-  WC_GALLERY_SELECTOR
+  ATTR_WIDTH
 } from '../constants'
 import {
   ELEMENTOR_ATTR_DESCRIPTION,
   ELEMENTOR_ATTR_LIGHTBOX_VIDEO,
   ELEMENTOR_ATTR_TITLE
-} from '../constants/elementorAttributes'
+} from '../elementor/elementorAttributes'
+import { WC_GALLERY_SELECTOR } from '../elementor/selectors'
 import type { ISlideData } from '../interfaces'
 import { normalizeUrlKey } from '../utils'
 import { parseVideoUrl } from '../video/parseVideoUrl'

@@ -10,5 +10,3 @@ export const LINK_CLASS = 'arts-lightbox-link'
  * the same class names) never picks up our styles.
  */
 export const HOST_CLASS = 'arts-lightbox-host'
-/** Stamped by PHP on a WooCommerce gallery root the plugin has taken over. */
-export const WC_GALLERY_CLASS = 'arts-lightbox-wc-gallery'

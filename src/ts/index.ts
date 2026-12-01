@@ -1,8 +1,8 @@
 /// <reference path="./contract/events.d.ts" />
 /// <reference path="./env.d.ts" />
 /** Passive library entry; the app publishes discovery only when initialized. */
-export { createLightbox } from './core/createLightbox'
-export { createLightboxApp } from './core/createLightboxApp'
+export { createLightbox } from './elementor/createLightbox'
+export { createLightboxApp } from './elementor/createLightboxApp'
 export type {
   IArtsLightboxGlobal,
   ILightbox,

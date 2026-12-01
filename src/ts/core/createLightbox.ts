@@ -1,6 +1,7 @@
 import { VERSION } from '../constants/version'
 import { attachHoverPrefetch } from '../interaction/hoverPrefetch'
 import type { ILightbox, ILightboxApi, ILightboxLifecycle, IOptions } from '../interfaces'
+import type { ITriggerAdapter } from '../interfaces/ITriggerAdapter'
 import type { TDeepPartial } from '../types'
 import { audioFocus } from '../video/audioFocus'
 import { attachDelegation } from './attachDelegation'
@@ -17,7 +18,8 @@ export function createLightbox(options?: TDeepPartial<IOptions>): ILightbox {
 /** Internal boot composition; the public library constructor remains global-free. */
 export function createLightboxWithLifecycle(
   options?: TDeepPartial<IOptions>,
-  hooks?: ILightboxLifecycle
+  hooks?: ILightboxLifecycle,
+  adapter?: ITriggerAdapter
 ): ILightbox {
   const opts: IOptions = mergeOptions(options)
   let detachDelegation: (() => void) | null = null
@@ -47,7 +49,13 @@ export function createLightboxWithLifecycle(
     }
   }
 
-  const opener = createOpener({ opts, api, close: api.close, publisher: hooks?.roots })
+  const opener = createOpener({
+    opts,
+    api,
+    close: api.close,
+    publisher: hooks?.roots,
+    adapter
+  })
 
   const instance: ILightbox = {
     init: () => {
@@ -62,9 +70,10 @@ export function createLightboxWithLifecycle(
           next: api.next,
           prev: api.prev
         },
-        opts.elementor.nativeFallback
+        opts.elementor.nativeFallback,
+        adapter
       )
-      disposePrefetch = attachHoverPrefetch(opts)
+      disposePrefetch = attachHoverPrefetch(opts, adapter)
       hooks?.initialized(instance)
     },
     destroy: () => {

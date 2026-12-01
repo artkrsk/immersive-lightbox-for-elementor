@@ -2,6 +2,7 @@
 
 import { markCandidates } from '@ts/collector/markCandidates'
 import { LINK_CLASS } from '@ts/constants'
+import { elementorTriggers } from '@ts/elementor/elementorTriggers'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const marked = (): string[] =>
@@ -23,15 +24,15 @@ describe('markCandidates', () => {
         <a href="/nested-off.jpg" data-arts-lightbox><img src="n-t.jpg" alt="" /></a>
       </div>
     `
-    markCandidates(false)
+    markCandidates(false, elementorTriggers)
     expect(marked()).toEqual(['/a.jpg', '/b.jpg'])
   })
 
   it('consults bare links only under the kit fallback', () => {
     document.body.innerHTML = '<a href="/bare.jpg"><img src="t.jpg" alt="" /></a>'
-    markCandidates(false)
+    markCandidates(false, elementorTriggers)
     expect(marked()).toEqual([])
-    markCandidates(true)
+    markCandidates(true, elementorTriggers)
     expect(marked()).toEqual(['/bare.jpg'])
   })
 
@@ -39,7 +40,7 @@ describe('markCandidates', () => {
     const popup = `#${encodeURIComponent('elementor-action:action=popup&settings=e30=')}`
     const light = `#${encodeURIComponent('elementor-action:action=lightbox&settings=e30=')}`
     document.body.innerHTML = `<a href="${popup}">p</a><a href="${light}">l</a>`
-    markCandidates(false)
+    markCandidates(false, elementorTriggers)
     expect(marked()).toEqual([light])
   })
 
@@ -47,11 +48,11 @@ describe('markCandidates', () => {
     document.body.innerHTML = '<a href="/a.jpg" data-arts-lightbox></a>'
     const refresh = vi.fn()
     window.artsCursor = { get: () => ({ refresh }) }
-    markCandidates(false)
+    markCandidates(false, elementorTriggers)
     const a = document.querySelector('a') as HTMLElement
     expect(a.classList.contains(LINK_CLASS)).toBe(true)
     a.removeAttribute('data-arts-lightbox')
-    markCandidates(false)
+    markCandidates(false, elementorTriggers)
     expect(a.classList.contains(LINK_CLASS)).toBe(false)
     expect(refresh).toHaveBeenCalledTimes(2)
   })
@@ -65,7 +66,7 @@ describe('WooCommerce link markers', () => {
         <div class="woocommerce-product-gallery__image"><a href="/clip.mp4"><video></video></a></div>
       </div>
     `
-    markCandidates(true)
+    markCandidates(true, elementorTriggers)
     expect(marked()).toEqual(['/one.jpg', '/clip.mp4'])
   })
 })

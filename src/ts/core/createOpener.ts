@@ -3,6 +3,7 @@ import { resolveOpenRequest } from '../collector/resolveOpenRequest'
 import { registerContent } from '../content/registerContent'
 import { lockPageScroll } from '../interaction/scrollLock'
 import type { ILightboxApi, ILightboxRootPublisher, IOpenRequest, IOptions } from '../interfaces'
+import type { ITriggerAdapter } from '../interfaces/ITriggerAdapter'
 import { attachOpenTransition } from '../transition/transitionEngine'
 import { registerUi } from '../ui/registerUi'
 import { measureAdminBarOffset } from '../utils/measureAdminBarOffset'
@@ -20,6 +21,8 @@ import { createPswp } from './pswpFactory'
 export function createOpener(deps: {
   opts: IOptions
   publisher?: ILightboxRootPublisher | undefined
+  /** The host's markup beyond our own vocabulary; absent on a neutral page. */
+  adapter?: ITriggerAdapter | undefined
   /** The navigation surface handed on to the UI layer. */
   api: ILightboxApi
   /** Routed through the engine api so the close choreography applies. */
@@ -100,7 +103,12 @@ export function createOpener(deps: {
       }
       // Galleries are rebuilt per open: the collector is cheap at page scale
       // and a fresh pass is inherently correct against AJAX/infinite-list DOM.
-      const galleries = buildGalleries(document, opts.gallery, opts.elementor.nativeFallback)
+      const galleries = buildGalleries(
+        document,
+        opts.gallery,
+        opts.elementor.nativeFallback,
+        deps.adapter
+      )
       const req = resolveOpenRequest(el, galleries)
       if (!req) {
         return false

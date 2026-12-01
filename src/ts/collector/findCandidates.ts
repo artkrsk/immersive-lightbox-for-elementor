@@ -1,6 +1,8 @@
-import { ATTR_GROUP, ATTR_OFF, CANDIDATE_SELECTOR, CLONE_SELECTOR } from '../constants'
-import { ELEMENTOR_ATTR_SLIDESHOW } from '../constants/elementorAttributes'
+import { ATTR_GROUP, ATTR_OFF, CLONE_SELECTOR } from '../constants'
+import { ELEMENTOR_ATTR_SLIDESHOW } from '../elementor/elementorAttributes'
 import type { ICandidate } from '../interfaces'
+import type { ITriggerAdapter } from '../interfaces/ITriggerAdapter'
+import { candidateSelector } from './candidateSelector'
 import { decodeActionHash } from './decodeActionHash'
 import { extractSlideData } from './extractSlideData'
 import { matchCandidateElement } from './matchCandidateElement'
@@ -28,15 +30,19 @@ function resolveGroupId(el: HTMLElement): string | null {
  * `nativeFallback` widens the sweep to plain image links (Elementor's
  * kit-switch behavior) — one query so slide order still follows the page.
  */
-export function findCandidates(root: ParentNode, nativeFallback = false): ICandidate[] {
-  const selector = nativeFallback ? `${CANDIDATE_SELECTOR}, a[href]` : CANDIDATE_SELECTOR
+export function findCandidates(
+  root: ParentNode,
+  nativeFallback = false,
+  adapter?: ITriggerAdapter
+): ICandidate[] {
+  const selector = candidateSelector(adapter, nativeFallback)
   const elements = [...root.querySelectorAll<HTMLElement>(selector)]
   return (
     elements
       // The scan defers to the same resolver every click path uses, so the
       // eligibility guards can never drift between scan time and click time.
       // `=== el` also drops an element whose real candidate is an ancestor.
-      .filter((el) => matchCandidateElement(el, nativeFallback) === el)
+      .filter((el) => matchCandidateElement(el, nativeFallback, adapter) === el)
       .filter((el) => !el.closest(`[${ATTR_OFF}]`))
       .map((el) => ({
         element: el,

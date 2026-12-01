@@ -2,11 +2,21 @@ import { markCandidates } from '../collector/markCandidates'
 import type { ILightbox } from '../interfaces/ILightbox'
 import type { ILightboxApp } from '../interfaces/ILightboxApp'
 import type { ILightboxAppOptions } from '../interfaces/ILightboxAppOptions'
+import type { ITriggerAdapter } from '../interfaces/ITriggerAdapter'
 import { createLightboxWithLifecycle } from './createLightbox'
 import { getLightboxGlobal } from './lightboxGlobal'
 import { openFromHash } from './openFromHash'
 
-export function createLightboxApp({ options, signal }: ILightboxAppOptions = {}): ILightboxApp {
+/** The neutral app: our own vocabulary and nothing else. */
+export function createLightboxApp(appOptions?: ILightboxAppOptions): ILightboxApp {
+  return composeLightboxApp(appOptions)
+}
+
+/** The app with a host's adapter; the plugin's entries bind its own. */
+export function composeLightboxApp(
+  { options, signal }: ILightboxAppOptions = {},
+  adapter?: ITriggerAdapter
+): ILightboxApp {
   const lifetime = new AbortController()
   let started = false
   let instance: ILightbox | null = null
@@ -37,7 +47,7 @@ export function createLightboxApp({ options, signal }: ILightboxAppOptions = {})
         }
         hub.__disposeBoot = destroy
         hub.refresh = () => {
-          markCandidates(options?.elementor?.nativeFallback === true)
+          markCandidates(options?.elementor?.nativeFallback === true, adapter)
         }
         delete hub.preload
         release = () => {
@@ -50,19 +60,23 @@ export function createLightboxApp({ options, signal }: ILightboxAppOptions = {})
           if (lifetime.signal.aborted || instance) {
             return
           }
-          instance = createLightboxWithLifecycle(options, {
-            roots: hub.__roots,
-            initialized(lightbox) {
-              if (hub.__disposeBoot === destroy && !lifetime.signal.aborted) {
-                hub.__setInstance(lightbox)
+          instance = createLightboxWithLifecycle(
+            options,
+            {
+              roots: hub.__roots,
+              initialized(lightbox) {
+                if (hub.__disposeBoot === destroy && !lifetime.signal.aborted) {
+                  hub.__setInstance(lightbox)
+                }
+              },
+              destroying(lightbox) {
+                if (hub.__disposeBoot === destroy && hub.get() === lightbox) {
+                  hub.__setInstance(null)
+                }
               }
             },
-            destroying(lightbox) {
-              if (hub.__disposeBoot === destroy && hub.get() === lightbox) {
-                hub.__setInstance(null)
-              }
-            }
-          })
+            adapter
+          )
           instance.init()
           if (lifetime.signal.aborted || hub.get() !== instance) {
             return
