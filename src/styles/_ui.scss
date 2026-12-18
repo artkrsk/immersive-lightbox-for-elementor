@@ -786,8 +786,10 @@
         height: 2px;
         margin-top: -1px;
 
-        // The follower owns its own color; fall back to the ink it inherits.
-        background: var(--arts-cursor-text-color, currentcolor);
+        // The follower's hint ink, inherited from its hint element. Not
+        // `--arts-cursor-text-color`: that is the ring's color, and a hint
+        // disc filled with it hid the glyph (white on white).
+        background: currentcolor;
 
         // Trails the turn by a breath: the two motions read as one gesture with
         // a direction rather than as two properties changing at once.
