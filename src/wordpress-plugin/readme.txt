@@ -104,6 +104,10 @@ Elementor's native lightbox returns exactly as it was, and so does WooCommerce's
 
 == Changelog ==
 
+= 1.0.13 =
+
+* fixed: with Arts Cursor Follower, the zoom and close icon in the cursor is no longer invisible when the cursor's ring and background share the same color.
+
 = 1.0.12 – December 1, 2026 =
 
 * improved: sites built without WordPress can load the lightbox without its Elementor and WooCommerce code; the plugin claims the same links as before.
