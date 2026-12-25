@@ -38,8 +38,8 @@ export function attachDragCursor(pswp: PhotoSwipe, opts: IOptions): void {
   pswp.on('pointerUp', () => {
     set(false)
   })
-  // A pointer captured elsewhere never reports its release, and the close
-  // choreography can outlive the gesture that started it.
+  // Clear the mark even if no pointerUp arrived: the close choreography can
+  // outlive the gesture that started it.
   pswp.on('destroy', () => {
     set(false)
   })

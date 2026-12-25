@@ -64,11 +64,9 @@ describe('attachZoomCursor', () => {
   })
 
   it('mirrors the state onto <html>, where a cursor outside the root can read it', () => {
-    // A cursor-follower glyph is drawn in that plugin's own element, appended
-    // beside ours — the root's classes are unreachable from there, and its
-    // rules are only resolved when the pointer CROSSES into an element, so a
-    // payload swap would lag a zoom toggle made under a still pointer. Same
-    // state on a shared ancestor lets CSS alone track the swap, live.
+    // A cursor-follower glyph is drawn in that plugin's own element, outside
+    // our root — the root's classes are unreachable from there. Same state on
+    // a shared ancestor lets CSS alone track the swap, live.
     const { pswp, slide } = withSlide(0.5, 0.8)
     pswp.emit('zoomLevelsUpdate', {})
     expect(document.documentElement.className).toContain('arts-lightbox-can-zoom')

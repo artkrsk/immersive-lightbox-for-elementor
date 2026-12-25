@@ -111,7 +111,8 @@ export function createWheelPhases(pswp: PhotoSwipe): {
         }
         // The classifier's decay window deliberately carries over — idle
         // events already fed it, so an early lift still classifies. Its peak
-        // is zero here by construction (velocity only accrues in tracking).
+        // is normally zero here (velocity only accrues in tracking); only a
+        // settle that found the strip unshifted leaves a velocity behind.
         state = 'tracking'
         velocityX = 0
         pswp.animations.stopMainScroll()

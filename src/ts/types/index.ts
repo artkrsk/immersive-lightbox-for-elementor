@@ -1,6 +1,5 @@
 // Barrel carries only exports with live consumers (knip is a hard gate).
-// The remaining T* types are imported directly by declaration files
-// (interfaces/*.ts) per the direct-import convention.
+// The remaining T* types are imported straight from their own files.
 export type { TDeepPartial } from './TDeepPartial'
 export type { TEasingName } from './TEasingName'
 export type { TLightboxRootsObserver } from './TLightboxRootsObserver'

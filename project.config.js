@@ -16,7 +16,7 @@ export default {
   bannerLines: [],
   zip: { budgetMb: 0.15 },
   paths: { php: './src/php', plugin: './src/wordpress-plugin', dist: './dist' },
-  // Machine-specific: the Local site's plugin dir, from the gitignored .env (DEV_TARGET)
+  // Machine-specific plugin dir (theme staging or Local site), from the gitignored .env (DEV_TARGET)
   devTarget: process.env.DEV_TARGET ?? null,
   // null = derived from the slug (collision-proof across sibling plugins)
   vendor: { autoloaderOnly: true, autoloaderSuffix: null },

@@ -55,9 +55,9 @@ function pathname(url: string): string {
 }
 
 /**
- * Classifies a URL as a video reference — provider platforms first (a
- * youtube.com URL is YouTube no matter what its path looks like), file
- * extensions as the fallback. Null = not a video URL.
+ * Classifies a URL as a video reference — provider platforms first (a URL
+ * carrying a YouTube or Vimeo id is that provider's, whatever extension it ends
+ * in), file extensions as the fallback. Null = not a video URL.
  */
 export function parseVideoUrl(url: string): TVideoSource | null {
   if (!url || typeof url !== 'string') {

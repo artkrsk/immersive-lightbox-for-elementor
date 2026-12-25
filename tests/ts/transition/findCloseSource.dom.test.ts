@@ -36,7 +36,7 @@ function scene(): { req: IOpenRequest; original: HTMLElement; clone: HTMLElement
   return { req: { gallery, index: 0, sourceElement: original }, original, clone }
 }
 
-/** A Swiper-style loop: one overflow-hidden window, clones on both flanks. */
+/** A Swiper-style loop: one overflow-hidden window, a duplicate parked off its flank. */
 function carouselScene(): { req: IOpenRequest; flank: HTMLElement; inWindow: HTMLElement } {
   document.body.innerHTML = `
     <div id="win">

@@ -2,9 +2,9 @@ import type { TEasingName } from '../types'
 import { EASINGS } from './easings'
 
 /**
- * Closest cubic-bezier for each engine curve, for engines without `linear()`.
- * The standard Penner approximations: within a couple of percent of the
- * sampled curve at any point.
+ * A cubic-bezier stand-in for each engine curve, for engines without
+ * `linear()`. The standard Penner approximations: within 4% of the engine
+ * curve for power2.inOut and expo.out, up to 18% off for the other three.
  */
 const BEZIERS: Record<TEasingName, string> = {
   'power2.inOut': 'cubic-bezier(0.645, 0.045, 0.355, 1)',
@@ -21,7 +21,8 @@ let supportsLinear: boolean | null = null
 /**
  * The engine curve as a CSS easing, for an animation the compositor drives
  * beside the JS clock. `linear()` samples the very function the clock runs,
- * so the two stay in step to the pixel; the bezier is the fallback.
+ * so the two stay in step (loosest on circ.inOut, near vertical at its
+ * midpoint); the bezier is the fallback.
  */
 export function cssEasing(name: TEasingName): string {
   supportsLinear ??=

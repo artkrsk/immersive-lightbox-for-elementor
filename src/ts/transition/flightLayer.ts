@@ -67,7 +67,8 @@ export function createFlightLayer(resolveParent: () => HTMLElement): IFlightLaye
 
   const stop = (): void => {
     for (const animation of animations) {
-      // A cancel rejects `finished`; nobody awaits it, so swallow the noise.
+      // A cancel rejects `finished`, already marked handled by the spec; the
+      // catch is a spare.
       animation.finished.catch(() => {})
       animation.cancel()
     }
@@ -135,7 +136,7 @@ export function createFlightLayer(resolveParent: () => HTMLElement): IFlightLaye
       // the compositor, which is the whole point; an effect that also carried
       // the radius would drag them onto the main thread (one non-compositable
       // property makes the effect non-compositable). The radius runs there on
-      // its own and repaints nothing — a rounded clip is a compositor property.
+      // its own.
       const tracks = [keyframes.outer, keyframes.inner, keyframes.radius, ...keyframes.extras]
       animations = targets().map((target, i) => target.animate(tracks[i] ?? [], timing))
     },
@@ -180,8 +181,8 @@ export function createFlightLayer(resolveParent: () => HTMLElement): IFlightLaye
         unmount()
       }
       current.addEventListener('transitionend', finish, { once: true })
-      // No transition means no event — reduced motion, or a theme that
-      // overrode it. The layer is already invisible, so this only tidies up.
+      // No transition means no event — a theme that overrode it, say. The
+      // layer is already invisible, so this only tidies up.
       setTimeout(finish, LEAVE_FALLBACK_MS)
     },
     detach: () => {

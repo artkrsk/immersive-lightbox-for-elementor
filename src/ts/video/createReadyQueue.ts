@@ -5,7 +5,7 @@
  */
 export function createReadyQueue(post: (message: string) => void): {
   send(message: string): void
-  /** Idempotent: the first call flushes, later ones are no-ops. */
+  /** The first call flushes, later ones are no-ops until `reset`. */
   markReady(): void
   /** A re-appended iframe reloads into a FRESH player document; pending
    *  commands survive the reload and flush against the new one. */

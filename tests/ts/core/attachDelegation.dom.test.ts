@@ -46,8 +46,8 @@ describe('attachDelegation', () => {
 
   it('swallows the click that ends a drag on a candidate', () => {
     // Dragging a carousel ends with a click on whatever slide the pointer
-    // released over. Every dragger kills that click at capture phase on its
-    // own element — AFTER our document-capture claim, so the guard is ours.
+    // released over. A click killer on the carousel's own element runs AFTER
+    // our document-capture claim, so the guard is ours.
     // Swallowed, not declined: an unclaimed candidate click would fall
     // through to Elementor's bubble delegation and open the native lightbox.
     document.body.innerHTML = '<a href="/a.jpg" data-arts-lightbox><img src="t.jpg" alt=""/></a>'

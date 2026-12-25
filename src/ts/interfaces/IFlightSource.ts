@@ -21,8 +21,9 @@ export interface IFlightSource {
    *  poster. */
   src: string
   /** The box `rect` measured — the one the flight stands in for, so it is the
-   *  one that hides while the flight covers it. Chrome around it (a caption,
-   *  a counter) inside the same clicked element stays on the page. */
+   *  one that gets hidden (once the open settles, and under the close
+   *  flight). Chrome around it (a caption, a counter) inside the same clicked
+   *  element stays on the page. */
   element: HTMLElement
   /** Marked descendants of the clicked element that ride the flight; empty
    *  when nothing is marked. */

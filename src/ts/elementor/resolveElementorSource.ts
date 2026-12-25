@@ -25,8 +25,7 @@ function fromVideoPayload(data: Record<string, unknown>): IAdapterPayload | null
   return {
     src: data.url,
     type: 'video',
-    // A switcher: 'yes' when on, '' when off. Absent means off — the native
-    // lightbox only autoplays when the widget asked for it.
+    // Off unless the payload says 'yes' or true.
     autoplay: data.autoplay === 'yes' || data.autoplay === true,
     width,
     height
@@ -56,7 +55,7 @@ function fromActionHash(href: string): IAdapterPayload | null {
     return fromVideoPayload(hash)
   }
   if (typeof hash.url === 'string' && hash.url) {
-    // The image payload carries no type field — detect from the URL, and
+    // An image payload is anything but 'video' — detect from the URL, and
     // no dims: the trigger's own thumb (when present) guesses them, and
     // the natural upgrade corrects on load, same as any thumbed anchor.
     return { src: hash.url, type: detectSlideType(hash.url, null) }

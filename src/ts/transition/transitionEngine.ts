@@ -7,9 +7,9 @@ import { runOpenChoreography } from './openChoreography'
 
 /**
  * Wires the open choreography onto a freshly constructed (not yet inited)
- * pswp core and returns the handle that owns the matching close. One clock
- * drives everything — the choreographies live in their own modules; this is
- * the event wiring and the transitioning/closing guards.
+ * pswp core and returns the handle that owns the matching close. One duration
+ * and curve drive everything — the choreographies live in their own modules;
+ * this is the event wiring and the transitioning/closing guards.
  */
 export function attachOpenTransition(
   pswp: PhotoSwipe,
@@ -20,7 +20,7 @@ export function attachOpenTransition(
   let closePromise: Promise<void> | null = null
   let openSettled: () => void
   // What a close arriving mid-open waits for. The two choreographies share one
-  // flight layer and one clock, so they cannot run together — but the request
+  // flight layer and one backdrop, so they cannot run together — but the request
   // can no longer be dropped either: a page transition asking the lightbox to
   // go away is not answerable with "not now".
   const opened = new Promise<void>((resolve) => {

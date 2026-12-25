@@ -185,9 +185,9 @@ describe('attachZoomMode', () => {
   })
 
   it('shows a guessed-dims slide at fit — its range is fiction until load', () => {
-    // The interim box makes a small image look zoomable. Believing it meant
-    // the slide painted covering the screen and snapped when the naturals
-    // landed, which is the flicker this whole change exists to remove.
+    // The interim box makes a small image look zoomable. Believing it would
+    // paint the slide covering the screen, then snap it when the naturals
+    // landed — a visible flicker.
     const { pswp, slide } = setup()
     slide.data.dimsGuessed = true
     slide.zoomLevels.fit = 0.47

@@ -13,7 +13,8 @@ export const DEFAULT_OPTIONS: IOptions = {
     bow: 0.12
   },
   // On by default: it's an enhancement, only active while zoomed beyond fit
-  // on pointer-fine devices, and drag-pan keeps working alongside it.
+  // on pointer-fine devices. A mouse drag then changes slides instead of
+  // panning; touch keeps drag-pan.
   explore: {
     enabled: true,
     smoothing: 0.12

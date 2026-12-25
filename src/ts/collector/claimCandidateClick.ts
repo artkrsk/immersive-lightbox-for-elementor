@@ -7,7 +7,7 @@ import { pointerTravel } from './pointerTravel'
  * delegation so the two can never disagree about the same click.
  *
  * Modifier clicks keep their native meaning (new tab etc.). No back-off on
- * `defaultPrevented`: candidates are explicit opt-in markup, and SPA/router
+ * `defaultPrevented`: every candidate was opted in, and SPA/router
  * layers preventDefault href="#" links in window-capture before we ever see
  * the event. A claim prevents AND stops propagation — Elementor's native
  * lightbox delegates in bubble phase on the same document, and letting the

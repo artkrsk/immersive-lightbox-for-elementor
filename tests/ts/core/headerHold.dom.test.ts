@@ -39,8 +39,7 @@ describe('headerHold', () => {
   it('releases what a mutation observer on the body can actually see', async () => {
     // Their tracker observes the body subtree for this attribute. The release
     // has to happen while the root is still attached — this asserts the
-    // mutation is observable, which is the whole reason it rides `close`
-    // rather than `destroy`.
+    // mutation is observable.
     const root = document.createElement('div')
     document.body.appendChild(root)
     holdHeader(root)

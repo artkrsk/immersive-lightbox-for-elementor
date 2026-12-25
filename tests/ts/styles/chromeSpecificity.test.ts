@@ -15,7 +15,9 @@ import { describe, expect, it } from 'vitest'
 const CONTESTED = ['opacity', 'pointer-events']
 
 /**
- * The chrome `registerElement` creates — only these carry the stamped class.
+ * The chrome `registerElement` creates. Arrows, caption and thumbnails carry
+ * the stamped class themselves; counter and close sit in the top bar, which
+ * carries it for them, and are held to the same rule.
  * Their `_modifier` variants sit on the same element and count; their
  * `__child` elements are never stamped and are free to set what they like,
  * since a child's opacity multiplies against the parent's rather than
@@ -168,7 +170,8 @@ describe('shipped stylesheet', () => {
   })
 
   it('differs between the plugin and neutral sheets by the admin-bar rules alone', () => {
-    // Switched on in place rather than appended, so rule order is today's.
+    // Switched on in place rather than appended, so the plugin's sheet keeps its
+    // rule order.
     const adminBarRules = /\n\s*body\.admin-bar[^{]*\{[^}]*\}/g
 
     expect(pluginCss.match(adminBarRules)).toHaveLength(2)
@@ -233,8 +236,9 @@ describe('shipped stylesheet', () => {
 
   it('measures every chrome edge from the same two insets', () => {
     // One line per edge: the arrows' and close's icon boxes, the counter, the
-    // caption and the thumbnail tiles all sit `inset` from the viewport, and
-    // the buttons overhang outward into it. The public pair is never declared
+    // caption and the thumbnail tiles all sit `inset` from the viewport (a
+    // bottom rail adds one gap), and the buttons overhang outward into it. The
+    // public pair is never declared
     // (see the sizing test); the resolved pair on `.pswp` carries the
     // responsive default, and it is the only thing a consumer may read.
     // Both vocabularies: chrome that mirrors with the document is placed
@@ -304,10 +308,10 @@ describe('shipped stylesheet', () => {
   })
 
   it('leaves chrome text overridable by kit typography', () => {
-    // The kit's Caption / Counter Typography groups print unlayered rules
-    // against these two classes and win by layer order alone — unless one of
-    // our text declarations is important, which would reverse the order and
-    // quietly defeat the control.
+    // The kit's Title / Description / Counter Typography groups print
+    // unlayered rules against the caption lines and the counter and win by
+    // layer order alone — unless one of our text declarations is important,
+    // which would reverse the order and quietly defeat the control.
     const TEXT = [
       'font-family',
       'font-size',
@@ -379,10 +383,10 @@ describe('shipped stylesheet', () => {
   })
 
   it('animates the zoom glyph from the mirrored <html> state, not from JS', () => {
-    // The glyph is drawn inside a cursor follower's element, outside our root
-    // — its rules resolve on pointer crossings only, so a JS-swapped icon
-    // would lag a zoom toggled under a still pointer. One stable pair of bars
-    // whose vertical one collapses on the <html> class: plus becomes minus,
+    // The glyph is drawn inside a cursor follower's element, outside our root,
+    // so its state comes from the <html> class rather than a swapped icon. One
+    // stable pair of bars
+    // whose vertical one folds flat on the <html> class: plus becomes minus,
     // transitioned, with nothing to re-resolve.
     const bar = rulesTouching(css, ['transform']).filter(({ selector }) =>
       selector.includes('arts-lightbox-zoom__bar')
@@ -465,9 +469,7 @@ describe('shipped stylesheet', () => {
     // The armor cuts both ways: our `!important` widths are in a cascade
     // layer, and for important declarations a layer OUTRANKS unlayered CSS —
     // so a theme cannot out-specify the width itself, at any specificity. The
-    // property is the way in, and it has to be declared on `.pswp`: a value
-    // declared on the component would beat an inherited one and silently
-    // ignore a :root or .pswp override.
+    // property is the way in.
     const sized = rulesTouching(css, ['width']).map(({ selector, body }) => ({
       selector: selector.replace(/\s+/g, ' '),
       body
@@ -527,7 +529,7 @@ describe('shipped stylesheet', () => {
   })
 
   it('keeps decoration over the slides from stealing the pointer', () => {
-    // The preloader is an invisible box across the top of every slide and the
+    // The preloader is an invisible box in the top bar, over the slide, and the
     // counter floats over one corner. Neither is clickable, and while either
     // could be hovered the OS cursor blinked back mid-glyph.
     const inert = rulesTouching(css, ['pointer-events'])

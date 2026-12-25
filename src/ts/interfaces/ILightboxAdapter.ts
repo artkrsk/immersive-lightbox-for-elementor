@@ -4,7 +4,9 @@ import type { ITriggerAdapter } from './ITriggerAdapter'
 
 /**
  * Everything else the engine asks a host about its markup. Each hook sits
- * below the `data-arts-lightbox*` vocabulary it extends: ours always wins.
+ * below the `data-arts-lightbox*` vocabulary it extends: ours wins, except
+ * that a `readSource` payload outranks our type attribute, and our width and
+ * height too when it declares its own.
  */
 export interface ILightboxAdapter extends ITriggerAdapter {
   readSource(el: HTMLElement): IAdapterSource

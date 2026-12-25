@@ -58,7 +58,7 @@ const onDragStart = (): void => {
  * Watches how far the primary pointer strays from its press point, so the
  * click claim can tell a click from the tail end of a drag. Every dragger
  * suppresses its own post-drag click at capture phase ON ITS OWN ELEMENT
- * (Swiper's wrapper listener, theme drag adapters alike) — which fires after
+ * (Swiper's own listener, theme drag adapters alike) — which fires after
  * our document-capture claim, so none of them can protect themselves from
  * us. This is the claim's own, library-agnostic measurement.
  *

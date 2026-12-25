@@ -3,8 +3,8 @@
 import { nudgeCursorFollower } from '@ts/interaction/nudgeCursorFollower'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-/** Another plugin's global — stubbed through a cast rather than declared,
- * since our type surface has no business claiming it. */
+/** Another plugin's global. The cast lets a fixture take any shape, including
+ * ones `global.d.ts` does not declare. */
 function stubFollower(value: unknown): void {
   ;(window as unknown as { artsCursor?: unknown }).artsCursor = value
 }

@@ -16,9 +16,8 @@ beforeEach(() => {
 })
 
 /**
- * A core the engine can wire onto: it only ever calls `.on()` for two events,
- * so the fake records handlers and the test fires them in the order the real
- * fork would.
+ * A core the engine can wire onto: wiring only ever calls `.on()`, so the fake
+ * records handlers and the test fires them in the order the real fork would.
  */
 function engine(o: { flyable?: boolean } = {}) {
   const built = transitionContext()

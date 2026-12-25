@@ -1,7 +1,9 @@
 // Elementor's own lightbox vocabulary, stamped server-side by its widgets
 // (Widget_Base::add_lightbox_data_attributes). Read-only for us — the rule is
 // "Elementor decides whether a link opens in a lightbox, we decide how" — and
-// our own data-arts-lightbox-* attributes always win when both are present.
+// our own data-arts-lightbox-* attributes win when both are present, except
+// against a structured payload (resolveElementorSource): its type beats ours,
+// and so do any dimensions it declares.
 export const ELEMENTOR_ATTR_OPEN_LIGHTBOX = 'data-elementor-open-lightbox'
 export const ELEMENTOR_ATTR_SLIDESHOW = 'data-elementor-lightbox-slideshow'
 export const ELEMENTOR_ATTR_TITLE = 'data-elementor-lightbox-title'

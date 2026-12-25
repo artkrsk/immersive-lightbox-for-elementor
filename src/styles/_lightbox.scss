@@ -78,9 +78,10 @@ $wordpress: false !default;
     }
 
     // The open hand-off dissolves the flight into the slide it just landed on
-    // rather than cutting to it. The close never gets this class: its flight is
+    // rather than cutting to it. The close never fades its flight out: it is
     // covering the returning element while a video's texture re-attaches, and
-    // fading that cover would expose the frame it exists to hide.
+    // fading that cover would expose the frame it exists to hide. A video close
+    // only borrows this class at mount, to fade the cover in.
     @at-root .arts-lightbox-flight_leaving {
       opacity: 0;
     }
@@ -138,7 +139,7 @@ $wordpress: false !default;
 
     // Chrome (counter, captions, our buttons) rides the shared clock.
     // The slide radius is the design default the flight lands on — themable
-    // via the custom property; the transition engine reads it per open. Zero
+    // via the custom property; the transition engine reads it per flight. Zero
     // by default: a photo in a lightbox is a photo, not a card.
     // stylelint-disable-next-line no-duplicate-selectors -- separate documented
     // custom-property group, not a mergeable duplicate of the z-layer block
@@ -152,11 +153,11 @@ $wordpress: false !default;
     }
 
     // Zoom cursor is fully ours (stock logic needs a literal imageClickAction
-    // action name; ours is a function). The cursor promises what the click
-    // toggle does: out from anywhere beyond fit, in only at fit. The baseline
-    // CLAIMS the default too — the vendored stylesheet's stock rules key on
-    // pswp--zoom-allowed/--zoomed-in, which the core still stamps, and without
-    // this they promise zoom on slides whose range collapsed to nothing.
+    // action name; under explore pan ours is a function). The cursor promises
+    // what the click toggle does: out from anywhere beyond fit, in only at fit.
+    // The baseline CLAIMS the default too — the vendored stylesheet puts
+    // zoom-out on a bare `.pswp__img`, and without this it promises zoom on
+    // slides whose range collapsed to nothing.
     .pswp .pswp__img {
       cursor: default;
     }

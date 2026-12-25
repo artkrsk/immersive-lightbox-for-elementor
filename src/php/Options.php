@@ -9,9 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Assembles the options payload the gate prints — a deep-partial of the
  * engine's IOptions shape, layered over the TS defaults client-side, so only
- * keys that diverge from those defaults belong here. Style-flavored kit
- * settings never pass through: Elementor prints them into kit CSS against
- * the engine's public --arts-lightbox-* custom properties.
+ * what the server decides belongs here. Style settings Elementor prints into
+ * kit CSS (colors, typography, corner radius) never pass through.
  */
 class Options {
 

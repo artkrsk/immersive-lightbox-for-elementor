@@ -76,7 +76,7 @@ describe('parseVideoUrl — Vimeo', () => {
   })
 
   it('does not mistake a trailing path word for the hash', () => {
-    // a bogus h= makes Vimeo refuse to play an otherwise public video
+    // a trailing path word is not a hash and must not become h= in the embed URL
     expect(parseVideoUrl('https://vimeo.com/76979871/likes')).toEqual({
       provider: 'vimeo',
       id: '76979871'
@@ -96,7 +96,7 @@ describe('parseVideoUrl — files and rejections', () => {
     expect(parseVideoUrl('https://example.com/photo.jpg')).toBeNull()
     expect(parseVideoUrl('https://example.com/page')).toBeNull()
     expect(parseVideoUrl('')).toBeNull()
-    // a video-looking path on a YouTube domain is still YouTube-or-nothing
+    // a playlist page carries no video id
     expect(parseVideoUrl('https://www.youtube.com/playlist?list=PLabc')).toBeNull()
   })
 })

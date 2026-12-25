@@ -9,9 +9,8 @@ import { HOST_CLASS } from '../constants'
  * its own, so `.pswp` alone restyled theirs (our `.pswp__bg { display: none }`
  * took their backdrop away).
  *
- * `display: contents` is load-bearing: a box here would become the containing
- * block and stacking context of everything the root paints — the flight's
- * coordinate space, the root's z-index against the page. With no box, the
+ * `display: contents` keeps this wrapper out of layout: with no box, page
+ * rules aimed at body children cannot size, position or stack it, and the
  * root lays out and stacks exactly as a direct body child. Set through the
  * style property rather than markup, so a strict CSP cannot strip it.
  */

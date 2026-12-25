@@ -11,12 +11,13 @@ const HIDDEN_CLASS = 'arts-lightbox-arrow_hidden'
  *
  * With `bounds.endStops` (no loop) the dead arrow at each end hides — an
  * arrow that does nothing is a broken promise. The state is read from the
- * live slide position like all our chrome, so it tracks a drag toward the
- * boundary rather than snapping after it.
+ * live slide position, like the caption's and the strip's, so it tracks a
+ * drag toward the boundary rather than snapping after it.
  *
  * Deliberately free of cursor-follower attributes: hints belong to that
- * plugin's own rule scopes (keyed off these stable class names), where its
- * Site Settings and translations apply. State here, hints there.
+ * plugin's rule scopes (ours is added by `Elementor/CursorFollowerBridge.php`,
+ * keyed off these stable class names), where its Site Settings and
+ * translations apply. State here, hints there.
  */
 export function registerArrows(
   pswp: PhotoSwipe,

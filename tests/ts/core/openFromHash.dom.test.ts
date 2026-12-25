@@ -20,8 +20,7 @@ const HASH = `#${encodeURIComponent(
 
 describe('openFromHash', () => {
   it('prefers data-e-action-hash on any element — how native widgets carry it', () => {
-    // The real image href + separate action-hash attribute is what every
-    // native widget stamps; the Video widget carries it on a bare div.
+    // A real image href with a separate data-e-action-hash attribute.
     document.body.innerHTML = `
       <a id="native" href="https://example.com/full.jpg"
         data-elementor-open-lightbox="yes" data-e-action-hash="${HASH}">open</a>

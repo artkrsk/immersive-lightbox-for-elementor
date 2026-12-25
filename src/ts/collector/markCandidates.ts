@@ -35,7 +35,6 @@ export function markCandidates(nativeFallback: boolean, adapter?: ITriggerAdapte
   for (const el of matched) {
     el.classList.add(LINK_CLASS)
   }
-  // Optional CALL: refresh() may be absent on an older follower build.
   nudgeCursorFollower()
 
   return matched.size

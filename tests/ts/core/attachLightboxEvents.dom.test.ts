@@ -211,10 +211,9 @@ describe('attachLightboxEvents', () => {
   })
 
   it('pass-through reaches a theme as destroy-then-open, never interleaved', () => {
-    // The navigator destroys the old core before opening the neighbor, but
-    // the fork's destroy() defers its `destroy` event past the new core's
-    // init. `close` is the synchronous intent — this replays the real
-    // sequence and pins the wire order a theme may rely on.
+    // `close` is the synchronous intent; the fork's `destroy` event trails it
+    // by at least a timer. This replays the next core's init landing in
+    // between and pins the wire order a theme may rely on.
     const order: string[] = []
     for (const name of [EVENT_OPEN, EVENT_DESTROY]) {
       document.addEventListener(

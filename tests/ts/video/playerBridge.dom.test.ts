@@ -39,7 +39,7 @@ describe('playerBridge — YouTube', () => {
     const bridge = createPlayerBridge(f.iframe, 'youtube')
     bridge.play()
     bridge.setMuted(false)
-    // nothing sent yet except the listening handshake on load
+    // before onReady only the listening handshake goes out, at creation and on load
     f.fireLoad()
     const sentBefore = f.contentWindow.postMessage.mock.calls.map((c) => String(c[0]))
     expect(sentBefore.some((m) => m.includes('"listening"'))).toBe(true)

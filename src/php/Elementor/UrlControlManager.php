@@ -46,7 +46,7 @@ class UrlControlManager {
 	}
 
 	/**
-	 * Appends `data-arts-lightbox` to the anchor whose href matches a URL
+	 * Stamps `data-arts-lightbox` on every anchor whose href matches a URL
 	 * setting with the checkbox on. Runs in the editor canvas too, so what the
 	 * canvas shows is what the front end renders — for the widgets Elementor
 	 * renders through PHP at all; the ones drawn from a Backbone

@@ -44,9 +44,8 @@ describe('captureFlightSource', () => {
   })
 
   it('measures the media box when the frame is inline — a line box is not the visual box', () => {
-    // Plain WP content: <p><a><img>. The inline anchor's rect is its text
-    // LINE BOX (a ~21px sliver at the baseline, the image floating far above
-    // it) — launching from it collapses the flight to a strip.
+    // Plain WP content: <p><a><img>. An inline anchor's rect is not the image's
+    // box, so the media box is measured instead.
     // display stated explicitly: browsers default anchors to inline, but
     // happy-dom's UA stylesheet does not model that.
     document.body.innerHTML = `

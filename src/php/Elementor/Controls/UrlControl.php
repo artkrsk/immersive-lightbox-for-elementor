@@ -10,10 +10,11 @@ use Elementor\Control_URL;
 
 /**
  * Elementor's own URL control plus one checkbox: "Open in lightbox". Every
- * standard URL control is upgraded to this type, so any widget's link can
+ * standard URL control is upgraded to this type, so a widget's link can
  * opt in without the custom-attributes recipe. The checkbox value rides the
  * control's own settings array (`arts_lightbox` => 'yes'), and the render
- * filter turns it into `data-arts-lightbox` on the matching anchor.
+ * filter turns it into `data-arts-lightbox` on the matching anchor. It reads
+ * top-level settings only, so a link inside a repeater row is not stamped.
  *
  * The template is Elementor's Control_URL content_template with the one
  * option row added — the markup must track upstream's, since the editor's

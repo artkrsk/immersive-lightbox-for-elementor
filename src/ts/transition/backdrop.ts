@@ -5,8 +5,9 @@ let maskSeq = 0
 
 /**
  * The lightbox backdrop, driven by the shared transition clock. Curtain
- * preset clips the element with the vendored mask (bow bends mid-flight);
- * fade preset drives opacity. `backdropOpacity` applies to both.
+ * preset clips the element with the vendored mask (on the curved edge, `bow`
+ * bends it mid-flight); fade preset drives opacity. `backdropOpacity` applies
+ * to both.
  */
 export function createBackdrop(pswpRoot: HTMLElement, opts: IOptions): IBackdrop {
   const { preset, edge, close, bow } = opts.transition

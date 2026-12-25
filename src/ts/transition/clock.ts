@@ -1,6 +1,7 @@
 /**
- * The one-clock rule: a single rAF progress driver per transition — backdrop,
- * flight and chrome all read the same eased value, so nothing can drift.
+ * The one-clock rule: one duration and curve per transition. This rAF driver
+ * paints backdrop and chrome; the flight's compositor animations take the same
+ * pair instead of being timed on their own.
  */
 export function createClock(
   durationMs: number,

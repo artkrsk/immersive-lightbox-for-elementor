@@ -58,8 +58,8 @@ export function attachZoomMode(pswp: PhotoSwipe, opts: IOptions): void {
     // the fork's touch pinch-end (correctZoomPan) springs back to that
     // cached `initial`, which undoes every pinch-out on release. Re-derive
     // now so the fork's own correction math agrees with the mode.
-    // (Neighbors self-heal: deactivate/resize recalculate on the fork's
-    // own paths.)
+    // (Neighbors keep their cached levels until the fork's own `deactivate`
+    // or `resize` recalculates them.)
     const current = pswp.currSlide
     if (current) {
       current.calculateSize()

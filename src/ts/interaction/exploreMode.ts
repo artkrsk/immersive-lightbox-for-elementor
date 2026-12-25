@@ -43,8 +43,9 @@ export function attachExploreMode(
   const clearSeed = seedPoint ? createSeedPan(pswp, pointer01).clear : (): void => {}
 
   let pointerDown = false
-  // The glide and the toggle each gate on the other. `zoom` is read only
-  // from inside glide's callbacks, which cannot run before it is assigned.
+  // The glide gates on the toggle, and the toggle releases the glide. `zoom` is
+  // read only from inside glide's callbacks, which cannot run before it is
+  // assigned.
   let zoom: ReturnType<typeof createAimedZoomToggle>
 
   const glide = createExploreGlide(pswp, pointer01, opts.explore.smoothing, {

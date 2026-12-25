@@ -1,2 +1,3 @@
-/** What the flight carries: a fresh img clone of the source's image. */
+/** What the flight carries: the file its own fresh img loads, either the
+ *  source's or the slide's full-size one. */
 export type TFlightMedia = { src: string }

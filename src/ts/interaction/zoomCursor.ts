@@ -12,8 +12,9 @@ const EPSILON = 0.001
  * zoom-level equality — both too fragile. We derive from live state:
  * can-zoom = the slide has meaningful zoom range; zoomed-in = ANY level
  * beyond fit. The cursor must promise what the click toggle actually does,
- * and the toggle's out-branch triggers from any level above fit — so the
- * zoom-out cursor shows for the whole zoomed-in range, not just the ceiling.
+ * and the aimed toggle's out-branch triggers from any level above fit — so
+ * the zoom-out cursor shows for the whole zoomed-in range, not just the
+ * ceiling.
  *
  * While a zoom is animating the promise comes from its DESTINATION instead.
  * Our aimed toggle drives the level frame by frame on its own clock, and the
@@ -55,19 +56,20 @@ export function attachZoomCursor(pswp: PhotoSwipe): void {
     // Whether the slide can zoom decides which of a follower's rules matches
     // it — the zoom affordance or the drag hint — and that verdict changes
     // under a still pointer: on a slide change, or when a guessed slide's
-    // real dimensions land. The follower resolves rules on crossings only,
-    // so it has to be told. The DIRECTION (in vs out) never needs this: the
-    // glyph reads that from the classes above, in CSS.
+    // real dimensions land. So the follower is told. The DIRECTION (in vs
+    // out) never needs this: the glyph reads that from the classes above, in
+    // CSS.
     if (canZoom !== claimed) {
       claimed = canZoom
       nudgeCursorFollower()
     }
   }
   pswp.on('zoomPanUpdate', update)
-  // Every zoom path announces where it is going before it moves — our aimed
-  // toggle dispatches it, and so does the fork's own zoomTo (pinch, wheel,
-  // programmatic). Reading the destination here is what makes the affordance
-  // flip on the click rather than on the last frame of the animation.
+  // Click and wheel zooms announce where they are going before they move: our
+  // aimed toggle dispatches it, and so does the fork's own zoomTo (a touch
+  // pinch does not go through it). Reading the destination here is what makes
+  // the affordance flip on the click rather than on the last frame of the
+  // animation.
   pswp.on('beforeZoomTo', (e) => {
     pending = e.destZoomLevel
     update()

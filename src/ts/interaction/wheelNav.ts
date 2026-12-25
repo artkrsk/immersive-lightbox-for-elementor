@@ -35,8 +35,7 @@ export function attachWheelNav(pswp: PhotoSwipe, opts: IOptions): void {
     phases.onWheel(wheel, performance.now())
   })
 
-  // Any non-wheel input proves the fingers left the glass: the cursor can't
-  // move and keys/pointers can't act while two fingers are scrolling. With
+  // Any non-wheel input is taken as proof that the fingers left the glass. With
   // these, the safety timeout only covers "quiet lift, then hands fully off".
   const onOtherInput = phases.onOtherInput
   pswp.on('bindEvents', () => {

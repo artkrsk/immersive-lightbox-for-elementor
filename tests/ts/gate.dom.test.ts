@@ -241,8 +241,8 @@ describe('gate', () => {
 
   it('re-marks on the AJAX-transition re-emitted DOMContentLoaded', async () => {
     await importGate()
-    // Arts AJAX themes re-dispatch DOMContentLoaded after every transition,
-    // with the swapped barba container in detail. New DOM, same page.
+    // Arts AJAX themes re-dispatch DOMContentLoaded after a transition.
+    // New DOM, same page.
     const a = addCandidate()
     expect(a.classList.contains('arts-lightbox-link')).toBe(false)
     document.dispatchEvent(
@@ -270,7 +270,7 @@ describe('gate', () => {
     expect(a.classList.contains('arts-lightbox-link')).toBe(false)
 
     const refresh = vi.spyOn(window.artsLightbox as IGateGlobal, 'refresh')
-    // One render per widget on a page's worth of them; one rescan for the lot.
+    // One render per element on a page's worth of them; one rescan for the lot.
     remark?.()
     remark?.()
     remark?.()

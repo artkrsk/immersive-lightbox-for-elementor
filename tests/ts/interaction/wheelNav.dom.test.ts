@@ -11,7 +11,7 @@ const SLIDE_WIDTH = 1000
  * A main scroll that mirrors the fork's own `moveTo` contract: it stores x,
  * and — this is the part the state machine reads back — applies END FRICTION
  * when the gallery cannot loop, so `mainScroll.x !== the requested x` at the
- * boundaries (main-scroll.ts, moveTo).
+ * boundaries (main-scroll.ts, moveTo). Only the first-slide end is modelled.
  */
 function fakeNav({ canLoop = true }: { canLoop?: boolean } = {}) {
   const moveIndexBy = vi.fn()
@@ -168,7 +168,7 @@ describe('wheelNav — tracking', () => {
   it('commits the index mid-gesture once the strip fully reaches a neighbor', () => {
     const nav = fakeNav()
     attachWheelNav(nav.pswp, nav.opts)
-    // Deltas stay non-decaying so the fallback classifier never calls momentum.
+    // The explicit `momentum: false` bit keeps every event in tracking.
     nav.wheel(-400, { momentum: false })
     nav.wheel(-500, { momentum: false })
     nav.wheel(-600, { momentum: false })
@@ -269,8 +269,8 @@ describe('wheelNav — end friction', () => {
    * boundary friction (main-scroll.ts, moveTo) resists the commit. Computing
    * the shift from the REQUESTED x instead would let the strip commit at a
    * boundary it must never leave — the regression this pair exists to catch.
-   * Growing magnitudes keep the fallback classifier out of decay, so the
-   * gesture stays in tracking throughout.
+   * `momentum: false` on every event keeps the gesture in tracking
+   * throughout.
    */
   const RAMP = [-200, -250, -300, -350, -400, -450]
 

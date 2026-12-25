@@ -31,7 +31,7 @@ const WINDOW = 0.66
 const HIDDEN_SHIFT = 103
 
 /**
- * Bottom-left captions, projected from the live slide position rather than
+ * Bottom-start captions, projected from the live slide position rather than
  * played on a change event — so they move WITH the slide instead of after it,
  * and their direction is the sign of the distance rather than a flag.
  *

@@ -45,7 +45,7 @@ export function findCandidates(
       }))
       .filter(({ data }) => {
         // A candidate whose extraction yielded nothing (a malformed Elementor
-        // payload, a non-lightbox action hash) must not become a blank slide.
+        // payload, say) must not become a blank slide.
         // html slides are legitimately sourceless — their content is inline.
         return Boolean(data.src) || data.type === 'html'
       })

@@ -8,9 +8,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Frontend bootstrap. The engine builds its own chrome client-side, so no
- * PHP markup printer exists — the plugin's only front-end output is the
- * inline gate, which holds the first candidate click, lazy-loads the
- * stylesheet + engine, and replays the click once the engine is live.
+ * PHP markup printer exists — the engine reaches the page through the inline
+ * gate alone, which lazy-loads the stylesheet + engine and replays any click
+ * it had to hold until the engine was live.
  *
  * Takeover is structural, not suppressive: nothing server-side disables or
  * rewrites Elementor's native lightbox. The gate's capture-phase listener
@@ -87,7 +87,7 @@ class Plugin {
 		$controls_manager->register( new Elementor\Controls\UrlControl() );
 	}
 
-	/** The control view for the upgraded URL control — editor only. */
+	/** The upgraded URL control's view and the canvas attribute pass — editor only. */
 	public function enqueue_editor_script(): void {
 		$slug = 'immersive-lightbox-for-elementor';
 		$file = untrailingslashit( plugin_dir_path( __FILE__ ) ) . '/libraries/' . $slug . '/editor.js';
@@ -199,13 +199,13 @@ class Plugin {
 	}
 
 	/**
-	 * Prints the pre-paint gate inline on wp_head — the plugin's ONLY
-	 * front-end output. Nothing is enqueued: the gate installs the discovery
-	 * global and the <html> state classes synchronously, then fetches the
-	 * stylesheet + engine on the first candidate click (or hover pre-warm),
-	 * holding that click and replaying it once the engine is ready. The real
-	 * asset tags are created client-side at load time, which keeps them out
-	 * of the output buffer that cache/optimizer plugins rewrite.
+	 * Prints the pre-paint gate inline on wp_head — the only way the engine
+	 * reaches the page. Nothing of it is enqueued: the gate installs the
+	 * discovery global and the <html> state classes synchronously, then fetches
+	 * the stylesheet + engine at idle once the page has a candidate, or sooner
+	 * on hover or click, holding a click and replaying it once the engine is
+	 * ready. The real asset tags are created client-side at load time, which
+	 * keeps them out of the output buffer that cache/optimizer plugins rewrite.
 	 *
 	 * The markers are per-plugin opt-outs, none honored by the others:
 	 * noptimize comments (Autoptimize), data-no-optimize (LiteSpeed),
@@ -213,9 +213,8 @@ class Plugin {
 	 * tag itself deliberately carries NO id — AJAX page-transition systems
 	 * re-execute id'd head scripts on every transition.
 	 *
-	 * Options ride the same block as inline JSON, not wp_localize_script:
-	 * localize string-casts scalars (a `false` would become "", defeating the
-	 * engine's type checks); json_encode preserves types.
+	 * Options ride the same block as inline JSON, not wp_localize_script, which
+	 * string-casts top-level scalars; wp_json_encode() preserves every type.
 	 */
 	public function print_gate(): void {
 		if ( ! $this->is_enabled() ) {
@@ -247,9 +246,8 @@ class Plugin {
 			'nativeFallback' => is_array( $elementor ) && ! empty( $elementor['nativeFallback'] ),
 		);
 
-		// (object) so an empty options array prints as {} rather than [] — the
-		// engine deep-merges the payload over its defaults, and a top-level []
-		// would replace the whole options object instead of patching it.
+		// (object) so an emptied options array prints as {} rather than [] —
+		// the payload is a deep-partial object, and the engine reads it as one.
 		$code = 'window.artsImmersiveLightboxOptions = ' . wp_json_encode( (object) $options ) . ";\n"
 			. 'window.artsImmersiveLightboxBoot = ' . wp_json_encode( $boot ) . ";\n"
 			. file_get_contents( $gate );
@@ -268,7 +266,8 @@ class Plugin {
 
 	/**
 	 * Lazily memoized `arts_immersive_lightbox/enabled` verdict — evaluated once
-	 * per request, shared by the <html> class filter and the gate printer.
+	 * per request, shared by the <html> class filter, the gate printer and the
+	 * Elementor and WooCommerce integrations.
 	 *
 	 * Unlike a cosmetic effect, the editor preview gets NO bypass here: the
 	 * lightbox changes what a click does, so a site owner who disabled it via

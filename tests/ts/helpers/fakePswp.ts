@@ -44,11 +44,6 @@ export function fakePswp() {
     },
     potentialIndex: 0,
     canLoop: () => false,
-    /**
-     * Slide count and the loop option, as the chrome reads them. Set both to
-     * match the gallery a test hands `registerUi` — nothing keeps them in
-     * sync automatically.
-     */
     numItems: 2,
     options: { loop: false } as { loop?: boolean } & Record<string, unknown>,
     getNumItems(): number {
@@ -57,7 +52,7 @@ export function fakePswp() {
     /**
      * Enough of the scroller for position-projected chrome to read. `x` and
      * `currSlideX` are set independently so a test can place the gallery
-     * mid-transition — their difference is the fractional offset.
+     * mid-transition — their difference over `slideWidth` is the fractional offset.
      */
     mainScroll: {
       itemHolders: [] as { slide?: unknown }[],
@@ -85,8 +80,8 @@ export function fakePswp() {
       /**
        * Builds the element the way the fork's UIElement does — className,
        * innerHTML, synchronous onInit, onClick as a real listener. The
-       * `pswp__*` prefixes and title/aria wiring are left out: nothing we
-       * register uses them, and no stylesheet of ours targets them.
+       * `pswp__*` prefixes and title/aria wiring are left out, so a test cannot
+       * assert on either.
        */
       registerElement(data: IUiElementData): HTMLElement {
         const element = document.createElement(data.tagName ?? (data.isButton ? 'button' : 'div'))

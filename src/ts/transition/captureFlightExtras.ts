@@ -1,7 +1,7 @@
 import { ATTR_FLY } from '../constants'
 import type { IFlightExtra, IRect } from '../interfaces'
 
-/** Inherited text properties: the clone loses its ancestors, not its look. */
+/** Text properties: the clone loses its ancestors, not its look. */
 const TEXT_PROPS = [
   'fontFamily',
   'fontSize',

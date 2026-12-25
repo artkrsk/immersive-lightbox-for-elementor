@@ -52,7 +52,7 @@ describe('runCloseChoreography', () => {
 
     frames.step(200)
     expect(backdrop.paint).toHaveBeenCalledTimes(1)
-    // Closing flag threaded through so the curtain knows which way to exit.
+    // Closing flag threaded through so the curtain bows the other way.
     expect(backdrop.paint.mock.calls[0]?.[1]).toBe(true)
 
     settle()
@@ -105,7 +105,7 @@ describe('runCloseChoreography', () => {
 
       expect(flight.mount).toHaveBeenCalledTimes(1)
       expect(hidden.hide).toHaveBeenCalledWith(sourceElement)
-      // Only a covered close hides the container outright.
+      // Of the animated closes, only a covered one hides the container outright.
       expect(root.classList.contains(TRANSITIONING_CLASS)).toBe(true)
     })
 
