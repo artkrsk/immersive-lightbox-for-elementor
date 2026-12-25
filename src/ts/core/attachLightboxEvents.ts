@@ -18,10 +18,11 @@ import type PhotoSwipe from '../photoswipe/photoswipe'
  * already lowers --arts-lightbox-chrome, so a CSS exit needs no notification.
  *
  * The change notification rides the fork's `potentialIndexChange` — the
- * commit, when the destination is decided — not pswp `change`, which only
- * follows once the main-scroll spring settles. Same reason the stock
- * arrows/caption/thumbnails read `potentialIndex` (ui/slidePosition.ts): a
- * committed navigation is never undone, so chrome can move with the slide.
+ * commit, when the destination is decided — not pswp `change`, which on an
+ * animated one-slide step only follows once the main-scroll spring settles.
+ * Same reason the stock arrows/caption/thumbnails read `potentialIndex`
+ * (ui/slidePosition.ts): a committed navigation is never undone, so chrome can
+ * move with the slide.
  *
  * The destroy notification rides pswp `close`, not pswp `destroy`: the fork's
  * destroy() defers actual teardown a beat. `close` is the synchronous intent,

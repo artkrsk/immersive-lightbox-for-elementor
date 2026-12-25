@@ -93,8 +93,8 @@ class CursorFollowerBridge {
 		$mode = $this->kit_value( 'arts_lightbox_cursor_hint' );
 
 		if ( ! is_string( $mode ) || '' === $mode ) {
-			// Nothing usable from the kit — normally no such control at all,
-			// the follower being absent. Our own default stands in.
+			// Nothing usable from the kit: no such control is registered. Our own
+			// default stands in.
 			$mode = 'zoom';
 		}
 
@@ -157,8 +157,8 @@ class CursorFollowerBridge {
 
 		if ( $this->is_on( 'arts_cursor_lightbox', true ) ) {
 			// No anchor redirection here, unlike their native-lightbox scope:
-			// that one exists because Elementor's arrow is a viewport-wide strip
-			// with the glyph pinned to its edge. Ours is a 56px button that IS
+			// that one exists because Elementor's arrow is a full-height side strip
+			// larger than its glyph. Ours is a 56px button that IS
 			// the glyph, so the magnet already lands where the user aims.
 			//
 			// These keep the OS cursor, deliberately: a button should look like
@@ -216,14 +216,11 @@ class CursorFollowerBridge {
 		// it zooms out, a cross over the space beside the image where a click
 		// closes. Which one shows is decided in CSS from state mirrored onto
 		// <html> (`interaction/zoomCursor.ts`, `interaction/slideRegion.ts`),
-		// never by swapping the payload — a follower resolves a rule when the
-		// pointer crosses into a target and holds it, so a payload per state
-		// went stale the moment the state changed under a still pointer, and
-		// a payload per REGION would replace the markup and cut the morph.
+		// never by swapping the payload, which would cut the morph.
 		//
 		// The drag hint rides along as a sub-payload rather than a rule of its
 		// own, which could never match while this one does: pressing swaps the
-		// glyph for the arrows, and states an empty icon to clear it.
+		// glyph for the Drag Hint, which states an empty icon to clear it.
 		$rules[] = array(
 			'selector' => ':scope .pswp__container',
 			'payload'  => $this->drawing_the_pointer(
@@ -238,12 +235,12 @@ class CursorFollowerBridge {
 	}
 
 	/**
-	 * Every payload in this scope says the follower IS the pointer here.
+	 * A payload wrapped here says the follower IS the pointer.
 	 *
 	 * It reads as "hide the OS cursor", and does — though the stylesheet
-	 * already takes that out of the whole lightbox, which a flag per rule
-	 * could not (chrome no rule covers, and the first frame after entering,
-	 * both left it showing). The reason it belongs on every payload is the
+	 * already takes that out of the slide area, covering what a flag per rule
+	 * could not (the first frame after entering left it showing). The reason
+	 * the flag still belongs on these payloads is the
 	 * other half: a label or an icon otherwise auto-nudges off the pointer to
 	 * clear the OS cursor, and with no OS cursor to clear that nudge is just
 	 * the drawn pointer sitting where the real one isn't — the glyph missing
@@ -316,8 +313,8 @@ class CursorFollowerBridge {
 	/**
 	 * The Drag Hint as a SUB-payload, for a rule that already states something
 	 * else. Their drag payloads may not nest another `drag`, so the style's
-	 * own one is dropped — it only re-states during-drag values a sub-payload
-	 * is already living through. The empty icon clears whatever glyph the
+	 * own one is dropped, along with anything only it states (the `label`
+	 * style's arrows). The empty icon clears whatever glyph the
 	 * outer rule drew: their merge skips only `undefined`, so a stated empty
 	 * string is a real clobber.
 	 *

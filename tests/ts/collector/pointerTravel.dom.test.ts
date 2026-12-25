@@ -80,7 +80,7 @@ describe('pointerTravel', () => {
   })
 
   it('catches travel even when no pointermove was delivered', () => {
-    // Coalesced or throttled moves: the click coordinates alone reveal it.
+    // No pointermove delivered: the click coordinates alone reveal the travel.
     press(100, 100)
     release(180, 100)
     expect(pointerTravel.consumeClick(clickAt(180, 100))).toBe(true)

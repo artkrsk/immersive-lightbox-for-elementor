@@ -8,7 +8,7 @@ import type { IPlayerBridge } from '../interfaces'
 import { createReadyQueue } from './createReadyQueue'
 import { vimeoProtocol, youtubeProtocol } from './playerProtocols'
 
-/** Handshake cadence for providers with no load-time ready signal. */
+/** Handshake cadence for providers that are pinged until their ready event. */
 const PING_MS = 250
 
 export function createPlayerBridge(

@@ -378,8 +378,8 @@ class KitLightboxSettings {
 			)
 		);
 
-		// One answer to "what does zoom do here"; every control after it is a
-		// refinement that only shows when it means something. A separate
+		// One answer to "what does zoom do here"; the zoom controls after it are
+		// refinements that only show when they mean something. A separate
 		// on/off switch would fight "filling the screen", which IS a zoom state.
 		$element->add_control(
 			'arts_lightbox_zoom',
@@ -458,10 +458,10 @@ class KitLightboxSettings {
 	}
 
 	/**
-	 * Appends `.pswp`-scoped selectors to Elementor's style controls, mapping
-	 * them onto the engine's public custom properties — one picker, both
-	 * lightboxes. Not gated on the enabled verdict: when we are disabled our
-	 * CSS never loads, so the extra rule in kit CSS targets nothing.
+	 * Appends selectors to Elementor's style controls, mapping them onto the
+	 * engine's public custom properties — one picker, both lightboxes. Not
+	 * gated on the enabled verdict: when we are disabled our CSS never loads,
+	 * so nothing of ours reads what the extra rules set.
 	 *
 	 * All four color pickers map; the two icon-size sliders never will, since
 	 * our chrome sizes itself independently of Elementor's toolbar metrics.

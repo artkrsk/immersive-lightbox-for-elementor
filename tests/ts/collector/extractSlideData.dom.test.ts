@@ -182,7 +182,8 @@ describe('extractSlideData', () => {
   it('marks a dimension-less image slide for the natural upgrade', () => {
     // Pro Media Carousel image slides are background-image DIVS — no inner
     // img, nothing to read dims from; SVG attachments without WP meta render
-    // the same way. Without the flag, pswp gets undefined dims and stretches.
+    // the same way. Without the flag, the natural upgrade skips the slide and
+    // pswp's square interim box stretches it.
     const el = anchor(`
       <a href="https://example.com/full.png" data-elementor-open-lightbox="yes">
         <div style="background-image: url('https://example.com/full.png')"></div>
@@ -276,7 +277,7 @@ describe('extractSlideData', () => {
 
   it('borrows a wrapped <video> for dims and poster, but never for the source', () => {
     // The widget shape: an anchor to the file, wrapping the page's own
-    // player. href is the source; the element only supplies the thumbnail.
+    // player. href is the source; the element only supplies dims and thumbnail.
     document.body.innerHTML = `
       <a href="https://example.com/bg.mp4" data-arts-lightbox>
         <video src="https://example.com/inline.mp4" width="2528" height="1696"
@@ -360,8 +361,6 @@ describe('extractSlideData', () => {
     el.setAttribute('href', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ')
     el.setAttribute('data-arts-lightbox', '')
 
-    // A bare link to YouTube has nothing to borrow — without this it renders
-    // as an index number in the thumbnail strip.
     expect(extractSlideData(el, elementorAdapter).msrc).toBe(
       'https://i.ytimg.com/vi/dQw4w9WgXcQ/mqdefault.jpg'
     )

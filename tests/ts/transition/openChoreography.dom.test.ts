@@ -58,8 +58,8 @@ describe('runOpenChoreography', () => {
 
     runOpenChoreography(ctx, onSettled)
     expect(onSettled).not.toHaveBeenCalled()
-    // The box is the landing rect; the flight is one animation, same duration
-    // and curve as the clock the backdrop reads.
+    // The box is the landing rect; the flight is started once, with the same
+    // duration and curve as the clock the backdrop reads.
     expect(flight.mount).toHaveBeenCalledWith({ w: 800, h: 600 }, { src: '/full-a.jpg' }, [])
     expect(flight.fly).toHaveBeenCalledTimes(1)
     expect(flight.fly).toHaveBeenCalledWith(expect.any(Function), 800, 'power2.inOut')
@@ -101,7 +101,7 @@ describe('runOpenChoreography', () => {
     runOpenChoreography(ctx, vi.fn())
     frames.step(200)
     expect(root.classList.contains(TRANSITIONING_CLASS)).toBe(true)
-    // Chrome stays down through the first 65% of the clock by design.
+    // Chrome stays down until the clock's eased value passes 0.65, by design.
     expect(root.style.getPropertyValue('--arts-lightbox-chrome')).toBe('0')
 
     settle()

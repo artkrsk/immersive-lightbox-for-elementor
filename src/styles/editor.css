@@ -5,11 +5,12 @@
  * get_type() — `.elementor-control-type-url` — so a control registered under
  * a NEW type inherits none of it: the more-options popover loses its
  * display:none (renders flat under the input) and the autocomplete spinner
- * shows permanently. These are Elementor 4.2.2's own rules (editor.css,
- * `.elementor-control-type-url` block) re-scoped to our type, mirroring the
- * ArtsEnhancedURLControl package's companion stylesheet. Plain CSS on
- * purpose: imported by the editor bundle, emitted by esbuild as editor.css —
- * it runs in the editor document, not in the front-end cascade layer.
+ * shows permanently. Apart from the popover's `width: 100%`, these are
+ * Elementor 4.2.2's own rules (editor.css, `.elementor-control-type-url`
+ * block) re-scoped to our type, mirroring the ArtsEnhancedURLControl
+ * package's companion stylesheet. Plain CSS on purpose: imported by the editor
+ * bundle, emitted by esbuild as editor.css — it runs in the editor document,
+ * not in the front-end cascade layer.
  */
 .elementor-control-type-url_arts_lightbox .elementor-control-field {
   position: relative;
@@ -117,9 +118,8 @@
   white-space: nowrap;
 }
 /*
- * `--e-a-color-success` is the one green Elementor keeps identical across both
- * editor themes, so the dot reads the same either way while the badge sits on
- * the neutral active grey like any other chip.
+ * The dot takes Elementor's success green while the badge sits on the neutral
+ * active grey like any other chip.
  */
 .elementor-control-type-url_arts_lightbox .arts-lightbox-badge::before {
   content: '';

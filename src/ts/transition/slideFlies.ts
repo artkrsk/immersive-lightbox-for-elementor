@@ -8,9 +8,10 @@ import type { ILightboxAdapter } from '../interfaces/ILightboxAdapter'
  * shape. For an image they always are — the slide's box comes from the image
  * being flown. For a VIDEO slide they usually are not: extraction refuses the
  * trigger `<img>` for dims (a photo a link happens to hang on says nothing
- * about the player), so the box is either a wrapped `<video>`'s own size or
- * the 16:9 default. Morph a portrait photo into that and the shape changes
- * mid-flight, then hands over to a player letterboxing itself inside it.
+ * about the player), so the box comes from declared dimensions, a wrapped
+ * `<video>`'s own attributes or the 16:9 default. Morph a portrait photo into
+ * that and the shape changes mid-flight, then hands over to a player
+ * letterboxing itself inside it.
  *
  * So a video slide flies exactly when the flight paints the same element the
  * box came from: a wrapped `<video>`, whose poster is a real frame of it at
@@ -37,6 +38,7 @@ export function slideFlies(
   if (slide?.type !== 'video') {
     return true
   }
-  // The same lookup extraction uses for dims and the capture uses for pixels.
+  // The same lookup extraction uses for dims. The capture matches `img, video`,
+  // so it paints this element only when no img precedes it.
   return Boolean(sourceEl?.querySelector('video'))
 }

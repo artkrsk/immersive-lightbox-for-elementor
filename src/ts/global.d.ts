@@ -26,10 +26,7 @@ declare global {
       on(events: string, selector: string, handler: () => void): void
       off?(events: string, selector: string, handler: () => void): void
     }
-    /**
-     * Elementor's frontend global, in both the preview iframe and the front
-     * end. Absent until Elementor's init builds it.
-     */
+    /** Elementor's frontend global; may be absent, so read it defensively. */
     elementorFrontend?: ElementorFrontend
   }
 }

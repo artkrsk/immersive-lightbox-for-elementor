@@ -50,9 +50,6 @@ async function importEditorHandler(): Promise<() => void> {
       handler = listener as () => void
     }
   })
-  // editor.ts has no top-level import/export, so TS treats it as a script,
-  // not a module — a literal specifier fails `import()`'s module check.
-  // Routing it through a variable keeps the specifier dynamic to TS.
   const specifier = '@ts/editor'
   await import(specifier)
   spy.mockRestore()

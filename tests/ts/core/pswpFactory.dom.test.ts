@@ -54,7 +54,6 @@ describe('createPswp', () => {
       seen = engineState.pswp
     })
 
-    // configure attaches the transition handle, which reads this back.
     expect(seen).toBe(pswp)
   })
 

@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 type Handler = (...args: unknown[]) => void
 
-/** The slice of a pswp the keyboard module touches. */
+/** The slice of a pswp the keyboard module touches on its focus path. */
 function stubPswp(): { pswp: PhotoSwipe; fire: (name: string) => void } {
   const handlers: Record<string, Handler[]> = {}
   const root = document.createElement('div')
@@ -33,10 +33,8 @@ function stubPswp(): { pswp: PhotoSwipe; fire: (name: string) => void } {
 
 describe('Keyboard focus return', () => {
   it('returns focus to the opener without scrolling it into view', async () => {
-    // The opener is the clicked anchor. A trigger taller than the fold is
-    // usually clicked while partly off-screen, and a bare focus() on close
-    // scrolls it fully into view — natively, instantly, behind any smooth
-    // scroller's back. Same focus return, minus the jump.
+    // The opener is the clicked anchor. Focus goes back to it without moving the
+    // page.
     const link = document.createElement('a')
     link.href = '#'
     document.body.appendChild(link)

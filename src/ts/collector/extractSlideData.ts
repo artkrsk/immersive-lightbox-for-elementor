@@ -125,8 +125,9 @@ function captureVideoFrame(video: HTMLVideoElement | null): string | undefined {
 }
 
 /**
- * Dims: explicit attrs win; then the thumb img; then the video element's
- * intrinsic width/height attributes (well-behaved themes print them).
+ * Dims: explicit attrs win; then the thumb img (never on a video slide); then
+ * the video element's intrinsic width/height attributes (well-behaved themes
+ * print them).
  * Thumb attributes carry the right aspect but the WRONG scale for the
  * full-size file — PhotoSwipe would cap zoom at "natural" thumb size, so
  * guessed dims are flagged for the content layer's natural upgrade.
@@ -199,8 +200,8 @@ function resolveSource(el: HTMLElement, adapter: ILightboxAdapter | undefined) {
 }
 
 // After readDims: a payload's declared aspect is authoritative over
-// whatever the poster <img> attributes would have guessed. Image payloads
-// declare none — their thumb guess + natural upgrade stands.
+// whatever the element's own attributes gave. Image payloads declare none —
+// their thumb guess + natural upgrade stands.
 function applyPayloadOverrides(data: ISlideData, payload: IAdapterPayload | null): void {
   if (!payload) {
     return

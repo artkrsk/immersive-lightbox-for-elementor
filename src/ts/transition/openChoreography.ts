@@ -32,9 +32,8 @@ function fullSizeSrc(ctx: ITransitionContext): string | null {
 
 /**
  * What the flight carries, decided ONCE at mount. The flying img never
- * changes its file mid-flight: a new file inside a layer already on screen is
- * a fresh decode and a fresh raster the compositor holds no tiles for — the
- * window a hole opens in, with nothing underneath once the source is hidden.
+ * changes its file mid-flight: a new file inside a layer already on screen
+ * means another decode and raster while it moves.
  *
  * The full-size file flies when the hover warm-up has already decoded it. A
  * cold full-size file lets the page's own candidate fly instead (decoded by
@@ -53,16 +52,17 @@ function pickFlightSrc(ctx: ITransitionContext): { src: string; fullReady: Promi
 }
 
 /**
- * The open reveal on the one shared clock: backdrop, flight interpolation
- * and chrome opacity all read the same eased value. The real slide stays
- * hidden (TRANSITIONING_CLASS) until the flight lands exactly on it.
+ * The open reveal: backdrop and chrome opacity read one clock's eased value,
+ * and the flight runs beside it on the compositor with the same duration and
+ * curve. The real slide stays hidden (TRANSITIONING_CLASS) until the flight
+ * lands exactly on it.
  *
  * The clicked element stays on the page for the whole open. The flight
  * launches exactly on its rect and only grows, so it covers the original for
  * every frame it is up — and a frame where the clone has not painted yet (a
  * raster or decode that lost a race) shows the original through it, which is
  * the right picture, rather than the page background. The source is hidden
- * only once the backdrop is opaque, where no one can see it go; what that
+ * only once the backdrop is fully up (opaque by default); what that
  * buys is a close flight that lands on an element nothing else paints.
  */
 export function runOpenChoreography(ctx: ITransitionContext, onSettled: () => void): void {
@@ -123,8 +123,7 @@ export function runOpenChoreography(ctx: ITransitionContext, onSettled: () => vo
   // With no flight there is no cover, so TRANSITIONING_CLASS has nothing to
   // protect — held to the end it just made the content POP into place. The
   // container rises and fades in on the clock instead. The hidden state goes
-  // on inline BEFORE the class comes off: the class is what is currently
-  // hiding it, and dropping it first would flash the content for a frame.
+  // on inline as the class comes off: the class is what was hiding it.
   const container = pswp.element?.querySelector<HTMLElement>('.pswp__container') ?? null
   if (!flies && container) {
     paintCoverlessFade(container, 1, ease)
@@ -160,7 +159,7 @@ export function runOpenChoreography(ctx: ITransitionContext, onSettled: () => vo
         container.style.opacity = ''
         container.style.translate = ''
       }
-      // Under the opaque backdrop now — and only while the opened slide is
+      // Under the full backdrop now — and only while the opened slide is
       // still the current one; a navigation mid-open already moved on.
       if (flies && pswp.currIndex === ctx.req.index) {
         hidden.hide(openSource.element)
@@ -176,7 +175,8 @@ export function runOpenChoreography(ctx: ITransitionContext, onSettled: () => vo
       // (or the fallback lapses), so the fade reveals a PLAYING video rather
       // than a black loading iframe. A cold full-size image holds the same
       // way until its decode lands, so the fade reveals a sharp slide rather
-      // than a placeholder. leave() self-guards against remounts.
+      // than a placeholder. leave() guards only against a remount during its
+      // fade: called after a remount, it fades the new layer.
       const slideType = ctx.req.gallery.slides[ctx.req.index]?.type
       if (flies && slideType === 'video') {
         const el = pswp.currSlide?.content?.element

@@ -8,8 +8,9 @@ import type { IFlightFrame } from './IFlightFrame'
  * The promoted element that travels above the curtain: a fixed-position box
  * the size of the landing rect, clipped, carrying one img. It is rastered
  * ONCE — nothing about it changes size — and the compositor moves it: the
- * whole flight is keyframes on the outer and inner transforms, driven beside
- * the JS clock with the same duration and curve.
+ * flight is keyframes on the outer and inner transforms, plus a radius track
+ * of its own on the main thread, driven beside the JS clock with the same
+ * duration and curve.
  *
  * It mounts inside the pswp root, between the slides and the controls, so the
  * travelling image passes under the chrome rather than over it.
@@ -38,7 +39,7 @@ export interface IFlightLayer {
   /** Move to `body`, for the frames that have to outlive the root's teardown. */
   detach(): void
   unmount(): void
-  /** Unmount after N painted frames — aborts if the layer was remounted
-   *  meanwhile (an instant close can overlap the open's deferred cleanup). */
+  /** Unmount after N painted frames, so the close flight outlives the root's
+   *  teardown; aborts if the layer was remounted meanwhile. */
   unmountLater(frames: number): void
 }

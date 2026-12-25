@@ -25,9 +25,9 @@ describe('buildVideoElement', () => {
   })
 
   it('never sets the autoplay property on files, even for the opened slide', () => {
-    // The property sticks to the element and re-fires on every re-append —
-    // including when the slide later re-enters the preload window as a
-    // neighbor (the AGC bug). The opened slide plays via contentActivate.
+    // Never autoplay a file by property: the element is cached and reused when
+    // its slide re-enters the preload window as a neighbor. The opened slide
+    // plays via contentActivate.
     const el = buildVideoElement(
       {
         ...base,

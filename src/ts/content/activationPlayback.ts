@@ -9,9 +9,11 @@ import { slideData } from './slideData'
  *
  * A slide arrives unmuted — a video opened from a link is one the viewer
  * asked to watch. The opening click is the gesture that lets the first one
- * sound; later arrivals may be refused, so a rejected play retries muted.
- * Motion beats a slide sitting dead on its poster, and `audioFocus` still
- * guarantees at most one of them is ever audible.
+ * sound; later arrivals may be refused, so a rejected `<video>` play retries
+ * muted: motion beats a slide sitting dead on its poster. An embed's play goes
+ * through its bridge, with no retry. The pause on leave is what keeps a passed
+ * slide from sounding under the next one: `audioFocus` only hears from
+ * self-hosted videos and from an embed armed to autoplay.
  */
 export function registerActivationPlayback(pswp: PhotoSwipe, state: IMediaState): void {
   pswp.on('contentActivate', (e) => {

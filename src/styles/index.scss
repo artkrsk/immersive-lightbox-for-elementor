@@ -1,5 +1,6 @@
-// Everything the plugin ships lives in the `arts-lightbox` cascade layer so
-// unlayered site CSS always wins over it. Partials each declare their own
+// Everything in this sheet lives in the `arts-lightbox` cascade layer so
+// unlayered site CSS wins over its normal declarations (`!important` reverses
+// that order). Partials each declare their own
 // `@layer arts-lightbox { ... }` block (sass forbids @use inside @layer);
 // the blocks merge in the final cascade. Inside the layer, every rule on
 // lightbox DOM nests under `:where(.arts-lightbox-host)` — the body child the

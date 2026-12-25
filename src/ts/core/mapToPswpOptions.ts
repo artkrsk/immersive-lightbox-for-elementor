@@ -80,7 +80,8 @@ function zoomLevels(
  * PhotoSwipe construction options from the engine options + a gallery.
  * Everything we replace is neutralized here: the opener runs with
  * `showHideAnimationType: 'none'`, the backdrop is ours (`bgOpacity: 0`),
- * and every stock UI element is suppressed in favor of our UI layer.
+ * and every stock UI element but the preloader is suppressed in favor of our
+ * UI layer.
  */
 export function mapToPswpOptions(
   opts: IOptions,

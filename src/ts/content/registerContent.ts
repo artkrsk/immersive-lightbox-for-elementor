@@ -14,8 +14,8 @@ import { registerDimsUpgrade } from './upgradeGuessedDims'
  * driven by activation, never by neighbor URLs;
  * embeds are controlled through the readiness-queued player bridge.
  *
- * This is the composition point: the shared state, the registrations that
- * read it, and teardown.
+ * This is the composition point: the shared state, the content
+ * registrations, and teardown.
  */
 export function registerContent(pswp: PhotoSwipe, opts: IOptions, openedIndex: number): void {
   const state: IMediaState = {

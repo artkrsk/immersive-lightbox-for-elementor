@@ -185,7 +185,7 @@ describe('createFlightLayer', () => {
     layer.detach()
     root.remove() // what pswp.destroy() does
 
-    // Still alive, still its own box, still carrying its final frame.
+    // Still alive and still its own box.
     expect(el?.parentElement).toBe(document.body)
     expect((el as HTMLElement).style.width).toBe('600px')
   })
@@ -266,7 +266,6 @@ describe('createFlightLayer', () => {
       expect(els).toHaveLength(1)
       expect(els[0]?.querySelector('img')?.getAttribute('src')).toBe('/b.jpg')
 
-      // The new layer is still live — a buggy chain would have nulled it out.
       expect(() => layer.fly(() => frame, 800, 'power2.inOut')).not.toThrow()
     })
 

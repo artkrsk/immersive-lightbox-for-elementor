@@ -6,14 +6,14 @@ import type PhotoSwipe from '../photoswipe/photoswipe'
  * hides nothing until it settles: the flight launches on the source rect and
  * only grows, so the original is covered for every frame of the open — and a
  * clone whose tiles are not painted yet shows the original through it instead
- * of a hole. The hide lands under an opaque backdrop, where it is invisible,
- * and what it buys is the close: a return flight that lands on an element
- * nothing else paints.
+ * of a hole. The hide lands under the full backdrop, invisible at the default
+ * `ui.backdropOpacity` of 1, and what it buys is the close: a return flight
+ * that lands on an element nothing else paints.
  *
  * Everything restores on destroy, whatever path led there, or earlier
- * through `restore()` for a close with no flight over it. Navigating away
- * from a slide restores its hidden source right away — the backdrop is
- * fully opaque mid-session, so the restore is invisible; without it,
+ * through `restore()` in a reduced-motion close. Navigating away
+ * from a slide restores its hidden source right away — under the same full
+ * backdrop mid-session; without it,
  * closing from another slide reveals a hole where the originally-clicked
  * element still sat hidden.
  */

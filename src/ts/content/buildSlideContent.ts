@@ -37,8 +37,8 @@ function buildColdPlayer(data: ISlideData, state: IMediaState, index: number): H
         el.addEventListener('playing', () => resolve(), { once: true })
       })
     )
-    // A self-hosted watch-intent video claims focus whenever it is
-    // actually producing sound.
+    // A self-hosted video, neighbor or opened, claims focus whenever it
+    // starts playing unmuted.
     el.addEventListener('play', () => {
       if (!el.muted) {
         audioFocus.claim(el, () => {

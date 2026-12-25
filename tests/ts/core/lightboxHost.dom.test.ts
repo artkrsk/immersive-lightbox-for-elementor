@@ -17,7 +17,8 @@ describe('lightboxHost', () => {
 
     expect(host.parentElement).toBe(document.body)
     expect(host.classList.contains(HOST)).toBe(true)
-    // A box would become the root's containing block and stacking context.
+    // With no box, page rules aimed at body children cannot size, position or
+    // stack the wrapper, so the root lays out as a direct body child.
     expect(host.style.display).toBe('contents')
   })
 

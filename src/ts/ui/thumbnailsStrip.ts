@@ -42,8 +42,7 @@ function providerFrame(slide: ISlideData): string | undefined {
  * was showing, for the reason above.
  *
  * Nothing is unwound if the lightbox closes first: the button is garbage the
- * moment the promise settles, and a lazy <img> that never entered a document
- * never asks for its bytes. Letting the request finish also warms the cache
+ * moment the promise settles. Letting the request finish also warms the cache
  * the next open reads.
  */
 function fillFromVimeo(button: HTMLButtonElement, slide: ISlideData): void {
@@ -91,7 +90,8 @@ export function registerThumbnailsStrip(
           // says what the slide is, where a number only said where it sits.
           button.innerHTML = VIDEO_SVG
         } else {
-          // html slides have no natural glyph.
+          // No still and no natural glyph: html slides, and images behind a
+          // trigger that carries no picture.
           button.textContent = String(i + 1)
         }
         fillFromVimeo(button, slide)

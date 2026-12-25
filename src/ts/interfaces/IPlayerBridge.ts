@@ -7,7 +7,7 @@ export interface IPlayerBridge {
   play(): void
   pause(): void
   setMuted(muted: boolean): void
-  /** Fires once per iframe load, when the provider reports actual playback. */
+  /** One-shot: runs at the first reported playback, at once if this load already played. */
   onPlaying(callback: () => void): void
   destroy(): void
 }

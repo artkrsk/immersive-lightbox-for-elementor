@@ -32,7 +32,8 @@ function addCandidate(gallery: IGallery, candidate: ICandidate): void {
  * Galleries from the DOM, in document order. Grouping: `uniteAll` puts every
  * candidate into one gallery; otherwise a shared group id forms a gallery and
  * ungrouped candidates bucket by their parent container (one widget's grid =
- * one gallery). Clones (same canonical key) collapse to one slide.
+ * one gallery), unless the adapter names another one. Clones (same canonical
+ * key) collapse to one slide.
  *
  * Clones are added in a second pass so they never decide where a slide sits.
  * A looped Swiper puts its duplicates BEFORE the first real slide, and

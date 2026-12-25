@@ -74,8 +74,8 @@ export function createOpener(deps: {
       // On `close`, not `destroy`: the fork defers teardown a beat, and the
       // header only hears a release that happens while the root is attached.
       // Invisible either way — `.pswp` sits at `--pswp-root-z-index` (100000,
-      // or 99997 under the admin bar), so the bar coming back during the close
-      // choreography is behind it.
+      // or 99997 under the admin bar), so a bar coming back while the root is
+      // still up is behind it.
       pswp.on('close', () => {
         if (pswp.element) {
           releaseHeader(pswp.element)
@@ -84,8 +84,8 @@ export function createOpener(deps: {
       pswp.on('destroy', () => {
         unlock?.()
         unlock = null
-        // A direct destroy() — the engine's own teardown — never fires
-        // `close`, so the hold would outlive the lightbox by a scroll.
+        // Backstop for the `close` release above: a hold left behind would
+        // outlive the lightbox by a scroll.
         if (pswp.element) {
           releaseHeader(pswp.element)
         }

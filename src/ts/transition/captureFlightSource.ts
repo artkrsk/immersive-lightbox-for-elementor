@@ -21,8 +21,8 @@ function findClipBox(walkStart: HTMLElement, sourceEl: HTMLElement): HTMLElement
   return null
 }
 
-/** An img-mode flight needs an IMAGE source: the img's own src, or a
- *  video's poster (a video file URL painted into an <img> shows nothing). */
+/** The flight is always an img, so it needs an IMAGE source: the img's own src, or a
+ *  video's poster (a video file URL is not a portable <img> source). */
 function mediaSrc(img: HTMLImageElement | HTMLVideoElement | null): string {
   if (isTagElement(img, 'video')) {
     return img.poster || img.getAttribute('poster') || ''

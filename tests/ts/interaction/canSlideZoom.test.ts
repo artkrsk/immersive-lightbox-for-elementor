@@ -52,8 +52,8 @@ describe('canSlideZoom', () => {
 
   it('under the fit model, reads the range from where the click goes', () => {
     // Opens at fit; the click level is the only thing that says whether a
-    // click does anything. Fill is irrelevant there — a small image still
-    // has fill above fit while its click, capped at natural, stays put.
+    // click does anything. Fill is irrelevant there — a click level sitting
+    // on fit goes nowhere, whatever fill says.
     expect(canSlideZoom(slide({ fit: 0.25, fill: 0.4, initial: 0.25, secondary: 0.75 }))).toBe(true)
     expect(canSlideZoom(slide({ fit: 1, fill: 1.4, initial: 1, secondary: 1 }))).toBe(false)
   })

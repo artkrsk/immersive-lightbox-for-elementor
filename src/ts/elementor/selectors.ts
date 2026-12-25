@@ -12,9 +12,9 @@ export const WC_ANCHOR_SELECTOR = `${WC_GALLERY_SELECTOR} .woocommerce-product-g
  * Elementor's Video widget rides its own arm, its trigger being a poster div
  * with the payload in an attribute.
  *
- * The Elementor arm matches only the explicit "yes" its PHP always stamps on
- * its own widgets' eligible links — "no" and unstamped links fall through
- * (the kit-switch bare-link fallback is a predicate, not a selector).
+ * The Elementor arm matches only an explicit "yes" — "no" and unstamped links
+ * fall through (the kit-switch bare-link fallback is a predicate, not a
+ * selector).
  *
  * The action-hash arm is deliberately broad — only `elementor-action`
  * survives the href's percent-encoding — so the adapter's `refuses` releases

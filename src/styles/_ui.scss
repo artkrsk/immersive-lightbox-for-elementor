@@ -91,7 +91,7 @@
       transition: --arts-lightbox-ui-visible 0.2s ease;
     }
 
-    // The one direction-aware rule in this file: reading start/end swap sides.
+    // Direction-aware: reading start/end swap sides.
     [dir='rtl'] & .pswp,
     .pswp[dir='rtl'] {
       --arts-lightbox-thumbs-inset-inline-start: var(--arts-lightbox-thumbs-inset-right, 0px);
@@ -185,8 +185,8 @@
 
     // A label floating over the slide, with nothing to click: taking the pointer
     // would only interrupt whatever the slide beneath it promises. Scoped under
-    // `.pswp` because the fork claims `pointer-events` for its stamped
-    // hide-on-close class through a two-class selector — one class loses.
+    // `.pswp` to outrank the vendored `.pswp__top-bar > *`, which hands every
+    // bar child `pointer-events: auto`.
     .pswp .arts-lightbox-counter {
       pointer-events: none;
     }
@@ -195,9 +195,10 @@
     // against it, so nothing here depends on any caption's size. Definite width
     // because the items wrap against it.
     //
-    // Scoped under `.pswp` only to outrank `.pswp--ui-visible .pswp__hide-on-close`,
-    // which the fork stamps on every registered element — the items overflow this
-    // element, and none of it may intercept a drag or a zoom click.
+    // Scoped under `.pswp` to outrank `.pswp--ui-visible .pswp__hide-on-close`,
+    // which the fork stamps on every element registered outside the bar — the
+    // items overflow this element, and none of it may intercept a drag or a
+    // zoom click.
     .pswp .arts-lightbox-caption {
       position: absolute;
 
@@ -448,9 +449,9 @@
     }
 
     // Scoped under `.pswp` to outrank `.pswp--ui-visible .pswp__hide-on-close`,
-    // which the fork stamps on every registered element and which would
-    // otherwise reclaim both pointer-events and opacity the moment a touch tap
-    // toggles the chrome off. Same fix the caption needed.
+    // which the fork stamps on every element registered outside the bar and
+    // which would otherwise reclaim both pointer-events and opacity. Same fix
+    // the caption needed.
     //
     // The strip mounts on the root AFTER the scroll-wrap that holds the top
     // bar, at the same z-index the fork stamps on both, so tree order paints it
@@ -486,7 +487,7 @@
     // on the line, and a `.pswp`-scoped base would outrank those.
     // Important-in-layer, here and on every rail override below: the strip is a
     // <div>, and themes ship Meyer-style resets whose selector list includes
-    // `div` (Velum's `main.css` among them). Those are unlayered, so a normal
+    // `div`. Those are unlayered, so a normal
     // declaration of ours loses to them and the tiles collapse onto the edge —
     // the same trap `overflow` fell into on the tiles themselves. The rails
     // still beat this base: equal specificity, later in source.
@@ -710,8 +711,11 @@
         display: none;
       }
 
-      // Nothing steps aside for a rail that is not there. Same specificity as
-      // the `has-thumbs_*` roots above, later in source.
+      // Nothing should step aside for a rail that is not there. Same specificity
+      // as the `has-thumbs_*` roots above, later in source. Only the bottom line
+      // takes effect: consumers read `-thumbs-inset-inline-start` / `-inline-end`,
+      // so the first two names are read by nothing and the arrows still step in
+      // for a hidden side rail.
       .pswp {
         --arts-lightbox-thumbs-inset-start: 0px;
         --arts-lightbox-thumbs-inset-end-inline: 0px;
@@ -786,9 +790,8 @@
         height: 2px;
         margin-top: -1px;
 
-        // The follower's hint ink, inherited from its hint element. Not
-        // `--arts-cursor-text-color`: that is the ring's color, and a hint
-        // disc filled with it hid the glyph (white on white).
+        // The follower's hint ink, inherited from its hint element via
+        // `currentcolor`.
         background: currentcolor;
 
         // Trails the turn by a breath: the two motions read as one gesture with
@@ -824,8 +827,8 @@
     // on the page — ours included, which is how a site's pill-shaped button
     // style ends up drawn around the close icon. Importance reverses layer
     // order (important-in-layer beats important-unlayered), so the baseline is
-    // re-stated here with !important, covering exactly the properties that kit
-    // section can emit. Values must match the base blocks above — theming
+    // re-stated here with !important, covering the box and paint properties that
+    // kit section can emit. Values must match the base blocks above — theming
     // stays on the custom properties, which this does not touch.
     // `color` re-states the base value, not `inherit`: inherit outranked our
     // own base rule too, so the buttons took the theme's text color and the

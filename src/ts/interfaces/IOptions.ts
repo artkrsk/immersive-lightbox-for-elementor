@@ -6,10 +6,10 @@ import type { TTransitionPreset } from '../types/TTransitionPreset'
 import type { TZoomMode } from '../types/TZoomMode'
 
 /**
- * The engine's full options surface, derived 1:1 from Elementor kit settings
- * on both the PHP (`Options::build`) and TS sides — the parity invariant
- * `tests/ts/phpDefaultsParity.test.ts` enforces on the defaults. Additive
- * changes only once released.
+ * The engine's full options surface. PHP (`Options::build`) sends only what
+ * the server decides, as a deep partial over the TS defaults;
+ * `tests/ts/phpDefaultsParity.test.ts` holds the kit-control fallbacks equal
+ * on both sides. Additive changes only once released.
  */
 export interface IOptions {
   transition: {
@@ -37,7 +37,10 @@ export interface IOptions {
      * image's own pixels.
      */
     level: number
-    /** Plain wheel zooms instead of navigating. Trackpad pinch always zooms. */
+    /**
+     * Plain wheel zooms instead of navigating (with explore off, instead of
+     * panning). Trackpad pinch zooms either way. Mode 'off' overrides both.
+     */
     wheelToZoom: boolean
   }
   gallery: {

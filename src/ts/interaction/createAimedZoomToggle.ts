@@ -44,7 +44,8 @@ export function createAimedZoomToggle(
     const from = slide.currZoomLevel
     const dest = from > fit + FIT_EPSILON ? fit : Math.max(initial, secondary)
     onStart()
-    // Keep the session zoom mode in sync (zoomMode listens to this event).
+    // Announce the destination first, as the fork's zoomTo does: the zoom cursor
+    // reads it to flip on the click rather than on the last frame.
     pswp.dispatch('beforeZoomTo', {
       destZoomLevel: dest,
       centerPoint: undefined,

@@ -187,7 +187,7 @@ function wantsLightbox(value: unknown): value is { url: string } {
 }
 
 /**
- * The canvas half of the checkbox. Elementor draws 25 core widgets (Image,
+ * The canvas half of the checkbox. Elementor draws many core widgets (Image,
  * Image Box, Icon Box, Heading, Icon List…) from a Backbone `content_template()`
  * rather than from PHP, so their anchors never pass through the render filter
  * that stamps the attribute — no server-side fix can reach them. This reads the

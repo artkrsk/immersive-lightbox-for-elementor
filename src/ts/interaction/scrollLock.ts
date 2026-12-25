@@ -1,7 +1,7 @@
 /**
  * Locks page scroll for the lightbox's lifetime — wheel over the overlay
  * must not move the page behind it. Touch inside the lightbox is already
- * claimed by the gesture layer's preventDefault; this covers native desktop
+ * claimed by `.pswp`'s `touch-action: none`; this covers native desktop
  * scrolling. The vanished scrollbar's width is compensated as root padding
  * so the page doesn't shift under the opening transition, unless the theme
  * reserves it with `scrollbar-gutter: stable` (padding would count it twice).

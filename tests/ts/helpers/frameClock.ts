@@ -7,8 +7,9 @@ import { vi } from 'vitest'
  * would land at whatever `raw` the real elapsed time produced, and the
  * assertions would be timing-dependent.
  *
- * `vitest.config.ts` sets `unstubGlobals: true`, so the stubs installed here
- * are torn down between tests without an `afterEach` at the call site.
+ * The shared config `vitest.config.ts` spreads sets `unstubGlobals: true`, so
+ * the stubs installed here are torn down between tests without an `afterEach`
+ * at the call site.
  */
 export function installFrameClock(): {
   /** Advance the clock and run every frame queued so far. */

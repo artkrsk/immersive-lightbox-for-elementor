@@ -9,7 +9,7 @@ import type { TVideoEmbed } from '../types/TVideoEmbed'
 export interface ISlideData {
   key: string
   type: TSlideType
-  /** Full-size URL (the anchor's href). */
+  /** Full-size URL: a host payload's when it has one, else the trigger's href. */
   src: string
   width?: number
   height?: number

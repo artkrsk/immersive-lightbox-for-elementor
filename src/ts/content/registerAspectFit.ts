@@ -5,8 +5,9 @@ import { slideData } from './slideData'
 const DEFAULT_ASPECT = 16 / 9
 
 /**
- * Video boxes aspect-fit the pan area themselves — PhotoSwipe only sizes
- * images, so without this a video slide would be handed the raw pan box.
+ * Keeps a video box at the slide's aspect (16/9 without dims): contain-fit
+ * inside the box PhotoSwipe computed for it, in place of PhotoSwipe's own
+ * sizing.
  */
 export function registerAspectFit(pswp: PhotoSwipe): void {
   pswp.on('contentResize', (e) => {

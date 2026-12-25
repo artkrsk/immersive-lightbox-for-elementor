@@ -4,9 +4,10 @@
  * flavors — both stating what the real Elementor source actually does, so a
  * call site can be typed honestly rather than worked around.
  *
- * Missing @return: an empty stub body with no docblock makes PHPStan infer
- * `void` and flag every call site that uses the result. Confirmed against
- * core/kits/manager.php that both Manager methods return a value.
+ * Kits Manager: the installed stubs already declare a @return on both methods
+ * (`int|string|false` for get_active_id, `mixed` for get_current_settings), so
+ * here get_active_id widens to `mixed` and get_current_settings is restated.
+ * Confirmed against core/kits/manager.php that both methods return a value.
  *
  * Loose array: a bare `array` carries no key type, so at level max anything
  * built on top of it stays `array<mixed>` however many string keys are added.

@@ -46,8 +46,8 @@ describe('registerCaption', () => {
 
   it('gives a slide two lines when it has both, and one when it has either', () => {
     // Native shows title and description as separate lines; a description
-    // alone still earns the slide an item, on its own line below an empty
-    // title — never promoted into the title's place.
+    // alone still earns the slide an item, with no title line rendered — never
+    // promoted into the title's place.
     const pswp = fakePswp()
     registerCaption(
       pswp as unknown as PhotoSwipe,

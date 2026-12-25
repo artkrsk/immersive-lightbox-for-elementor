@@ -7,7 +7,8 @@ import { registerCounter } from './counter'
 import { registerThumbnailsStrip } from './thumbnailsStrip'
 
 /**
- * Installs our chrome on the pswp core (its stock UI is fully suppressed).
+ * Installs our chrome on the pswp core (of its stock UI only the preloader
+ * stays).
  * Everything registers on 'uiRegister'; opacity rides the shared transition
  * clock via --arts-lightbox-chrome.
  */
@@ -25,7 +26,7 @@ export function registerUi(
 
   pswp.on('firstUpdate', () => {
     // The theme's mount point for top-row chrome (DEVELOPERS.md). The
-    // bar exists by now: the close button is unconditional and creates it.
+    // bar exists by now: the close button is unconditional and lives in it.
     pswp.topBar?.classList.add('arts-lightbox-bar')
     if (showThumbs) {
       // On the root, not the strip: the arrows and the caption move aside for
