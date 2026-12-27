@@ -124,6 +124,7 @@ export function createFlightLayer(resolveParent: () => HTMLElement): IFlightLaye
         el.appendChild(extraEl)
       }
       resolveParent().appendChild(el)
+      return el
     },
     fly: (frameAt, duration, easing) => {
       if (!el || !mediaEl) {
@@ -165,9 +166,9 @@ export function createFlightLayer(resolveParent: () => HTMLElement): IFlightLaye
       void el.offsetWidth
       el.classList.remove(LEAVING_CLASS)
     },
-    leave: () => {
+    leave: (mounted) => {
       const current = el
-      if (!current) {
+      if (!current || current !== mounted) {
         return
       }
       current.classList.add(LEAVING_CLASS)

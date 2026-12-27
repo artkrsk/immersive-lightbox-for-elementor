@@ -83,11 +83,12 @@ export function runOpenChoreography(ctx: ITransitionContext, onSettled: () => vo
     return
   }
   let fullReady: Promise<void> | null = null
+  let mounted: HTMLElement | null = null
   const ease = EASINGS[opts.transition.easing]
   if (flies && initialTarget) {
     const pick = pickFlightSrc(ctx)
     fullReady = pick.fullReady
-    flight.mount(
+    mounted = flight.mount(
       { w: initialTarget.rect.w, h: initialTarget.rect.h },
       { src: pick.src },
       openSource.extras
@@ -175,8 +176,9 @@ export function runOpenChoreography(ctx: ITransitionContext, onSettled: () => vo
       // (or the fallback lapses), so the fade reveals a PLAYING video rather
       // than a black loading iframe. A cold full-size image holds the same
       // way until its decode lands, so the fade reveals a sharp slide rather
-      // than a placeholder. leave() guards only against a remount during its
-      // fade: called after a remount, it fades the new layer.
+      // than a placeholder. A close can start during that wait: its own flight
+      // replaces this one and must not be faded, while a close that flies
+      // nothing still needs this cover taken away.
       const slideType = ctx.req.gallery.slides[ctx.req.index]?.type
       if (flies && slideType === 'video') {
         const el = pswp.currSlide?.content?.element
@@ -185,17 +187,17 @@ export function runOpenChoreography(ctx: ITransitionContext, onSettled: () => vo
           setTimeout(resolve, PLAYING_COVER_MAX_MS)
         })
         void Promise.race([signal ?? fallback, fallback]).then(() => {
-          flight.leave()
+          flight.leave(mounted)
         })
       } else if (flies && fullReady) {
         const fallback = new Promise<void>((resolve) => {
           setTimeout(resolve, FULL_DECODE_MAX_MS)
         })
         void Promise.race([fullReady, fallback]).then(() => {
-          flight.leave()
+          flight.leave(mounted)
         })
       } else {
-        flight.leave()
+        flight.leave(mounted)
       }
       onSettled()
     }
