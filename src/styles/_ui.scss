@@ -712,13 +712,10 @@
       }
 
       // Nothing should step aside for a rail that is not there. Same specificity
-      // as the `has-thumbs_*` roots above, later in source. Only the bottom line
-      // takes effect: consumers read `-thumbs-inset-inline-start` / `-inline-end`,
-      // so the first two names are read by nothing and the arrows still step in
-      // for a hidden side rail.
+      // as the `has-thumbs_*` roots above, later in source.
       .pswp {
-        --arts-lightbox-thumbs-inset-start: 0px;
-        --arts-lightbox-thumbs-inset-end-inline: 0px;
+        --arts-lightbox-thumbs-inset-left: 0px;
+        --arts-lightbox-thumbs-inset-right: 0px;
         --arts-lightbox-thumbs-inset-bottom: 0px;
       }
     }
