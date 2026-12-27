@@ -6,6 +6,10 @@
 # rewriting a commit under you. PHPStan analyses the whole project (it needs
 # the full picture); its glob only decides whether the job runs at all, so a
 # TS-only commit skips it. Both no-op on a clone without `composer install`.
+#
+# In lefthook's default matcher `*` crosses folders, while `**/` demands at
+# least one: `src/php/*.php` covers the whole tree, `src/php/**/*.php` misses
+# its top level.
 pre-commit:
   parallel: false
   jobs:
@@ -14,16 +18,16 @@ pre-commit:
       run: pnpm exec biome check --write --no-errors-on-unmatched {staged_files}
       stage_fixed: true
     - name: format (stylelint)
-      glob: 'src/styles/**/*.scss'
+      glob: 'src/styles/*.scss'
       run: pnpm exec stylelint --fix {staged_files}
       stage_fixed: true
     - name: typecheck
       run: pnpm exec tsc --noEmit
     - name: phpcs
-      glob: 'src/php/**/*.php'
+      glob: 'src/php/*.php'
       run: 'if [ -x vendor/bin/phpcs ]; then vendor/bin/phpcs {staged_files}; else echo "phpcs unavailable — skipped"; fi'
     - name: phpstan
-      glob: 'src/php/**/*.php'
+      glob: 'src/php/*.php'
       run: 'if [ -x vendor/bin/phpstan ]; then vendor/bin/phpstan analyse --memory-limit=1G --no-progress; else echo "phpstan unavailable — skipped"; fi'
 
 # Proof before sharing: the whole project, under a minute.
