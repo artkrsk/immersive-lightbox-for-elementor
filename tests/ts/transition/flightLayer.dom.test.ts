@@ -202,10 +202,9 @@ describe('createFlightLayer', () => {
   it('fades before unmounting, and goes when the fade ends', () => {
     const root = fakeRoot()
     const layer = createFlightLayer(() => root)
-    layer.mount(box, { src: '/a.jpg' })
-    const el = root.querySelector('.arts-lightbox-flight') as HTMLElement
+    const el = layer.mount(box, { src: '/a.jpg' })
 
-    layer.leave()
+    layer.leave(el)
     expect(el.classList.contains('arts-lightbox-flight_leaving')).toBe(true)
     // Still present — the slide underneath needs something to dissolve from.
     expect(root.querySelector('.arts-lightbox-flight')).not.toBeNull()
@@ -230,17 +229,17 @@ describe('createFlightLayer', () => {
     expect(() => layer.fly(() => frame, 800, 'power2.inOut')).not.toThrow()
     expect(() => layer.retarget(() => frame)).not.toThrow()
     expect(() => layer.arrive()).not.toThrow()
-    expect(() => layer.leave()).not.toThrow()
+    expect(() => layer.leave(null)).not.toThrow()
     expect(() => layer.detach()).not.toThrow()
   })
 
   it('leave is a no-op once the layer has already been unmounted', () => {
     const root = fakeRoot()
     const layer = createFlightLayer(() => root)
-    layer.mount(box, { src: '/a.jpg' })
+    const el = layer.mount(box, { src: '/a.jpg' })
     layer.unmount()
 
-    expect(() => layer.leave()).not.toThrow()
+    expect(() => layer.leave(el)).not.toThrow()
     expect(document.querySelector('.arts-lightbox-flight')).toBeNull()
   })
 

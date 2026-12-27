@@ -21,7 +21,8 @@ import type { IFlightFrame } from './IFlightFrame'
  * the close, so what the page overlays on the picture never cuts.
  */
 export interface IFlightLayer {
-  mount(box: IFlightBox, media: TFlightMedia, extras?: readonly IFlightExtra[]): void
+  /** Replaces any flight still up. The returned element names this one for `leave`. */
+  mount(box: IFlightBox, media: TFlightMedia, extras?: readonly IFlightExtra[]): HTMLElement
   /**
    * Run the flight: `frameAt` is sampled over eased progress 0..1 and the
    * result handed to the compositor. Replaces any flight in progress.
@@ -33,9 +34,10 @@ export interface IFlightLayer {
   /** Fade IN from transparent right after mount — the close cover for a
    *  playing video dissolves over it instead of hard-swapping. */
   arrive(): void
-  /** Fade out and unmount when the fade finishes. Open hand-off only — the
-   *  close needs its cover to disappear outright, see `unmountLater`. */
-  leave(): void
+  /** Fade out and unmount when the fade finishes, unless another flight has
+   *  replaced `mounted`. Open hand-off only — the close needs its cover to
+   *  disappear outright, see `unmountLater`. */
+  leave(mounted: HTMLElement | null): void
   /** Move to `body`, for the frames that have to outlive the root's teardown. */
   detach(): void
   unmount(): void

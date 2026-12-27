@@ -1,6 +1,7 @@
 import { CLOSING_CLASS, TRANSITIONING_CLASS } from '../constants'
 import { EASINGS } from '../core/easings'
 import type { IFlightSource, IFlightTarget, ISlideData, ITransitionContext } from '../interfaces'
+import { LOAD_STATE } from '../photoswipe/util/util'
 import { isReducedMotion } from '../utils/isReducedMotion'
 import { captureFlightSource } from './captureFlightSource'
 import { createClock } from './clock'
@@ -13,9 +14,9 @@ import { currentSlideTarget } from './slideTarget'
 
 /**
  * Mounts the return flight when the current slide has a visual to fly:
- * videos fly their poster, images the full-size image. The landing spot
- * hides until the flight settles on it (it may be a different clone than
- * the one the open launched from).
+ * videos fly their poster, images the full-size image once it has loaded.
+ * The landing spot hides until the flight settles on it (it may be a
+ * different clone than the one the open launched from).
  */
 function mountCloseFlight(
   ctx: ITransitionContext,
@@ -32,9 +33,12 @@ function mountCloseFlight(
   if (!closeSource.src || !slideFlies(slideData, sourceEl, ctx.req.adapter)) {
     return false
   }
-  // The full-size image is what's on screen — paint the flight with it
-  // so the swap is invisible; posters for videos, thumb fallback.
-  const src = slideData?.type === 'image' ? slideData.src || closeSource.src : closeSource.src
+  // The full-size image is what's on screen once it has loaded — paint the
+  // flight with it so the swap is invisible. Until then a flight carrying it
+  // would be empty, so the page's own picture flies; posters for videos.
+  const loaded = ctx.pswp.currSlide?.content?.state === LOAD_STATE.LOADED
+  const src =
+    slideData?.type === 'image' && loaded ? slideData.src || closeSource.src : closeSource.src
   // The landing element's own extras, captured fresh: what fades in is what
   // the page shows once the flight is gone.
   ctx.flight.mount({ w: target.rect.w, h: target.rect.h }, { src }, closeSource.extras)
