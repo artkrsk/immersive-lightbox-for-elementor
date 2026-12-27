@@ -14,7 +14,7 @@ A PhotoSwipe-powered lightbox that replaces Elementor's native one — curtain/f
 - `pnpm build` — release build: stamps versions from `composer.json#version` (the only version source), stages `dist/<slug>/`, zips. `pnpm release` bumps `composer.json`, restamps the derived files, commits and tags — pushing that tag is manual, and is what makes CI build and deploy to wp.org. The other route needs no local release: `prepare-release.yml` opens a `release/x.y.z` PR, and merging it makes `cut-release.yml` tag the merge commit — **that merge ships to wp.org**.
 - `pnpm dev:plugin` — watch mode; mirrors a full runnable plugin tree into the site named by `DEV_TARGET` in the gitignored `.env` (builds without syncing if unset). `.env.example` shows the target shapes: a consumer theme's staging dir, or a Local site on a stock theme for wp.org-shaped conditions. Note it also re-stamps the plugin header, `readme.txt` and `package.json` version from `composer.json` on every run.
 
-Lefthook, sequential because the fixers rewrite what the later steps read: pre-commit is Biome `--write`, then stylelint `--fix`, typecheck, phpcs and PHPStan; pre-push runs Vitest only, not PHPUnit. The stylelint, phpcs and PHPStan `**/` globs match only files in subfolders, so `src/styles/*.scss` triggers no stylelint job and `src/php/*.php` alone triggers neither PHP job. Hooks are advisory (`LEFTHOOK=0`) — CI is the authoritative gate.
+Lefthook, sequential because the fixers rewrite what the later steps read: pre-commit is Biome `--write`, then stylelint `--fix`, typecheck, phpcs and PHPStan; pre-push runs Vitest only, not PHPUnit. Hooks are advisory (`LEFTHOOK=0`) — CI is the authoritative gate.
 
 ## Layout
 
