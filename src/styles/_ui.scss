@@ -711,8 +711,7 @@
         display: none;
       }
 
-      // Nothing should step aside for a rail that is not there. Same specificity
-      // as the `has-thumbs_*` roots above, later in source.
+      // No rail to step aside for; beats the `has-thumbs_*` roots by source order.
       .pswp {
         --arts-lightbox-thumbs-inset-left: 0px;
         --arts-lightbox-thumbs-inset-right: 0px;
