@@ -40,9 +40,7 @@ export type ActionType = 'close' | 'next' | 'zoom' | 'zoom-or-close' | 'toggle-c
 export type PhotoSwipeModule = Type<PhotoSwipe> | { default: Type<PhotoSwipe> }
 
 export type PhotoSwipeModuleOption =
-  | PhotoSwipeModule
-  | Promise<PhotoSwipeModule>
-  | (() => Promise<PhotoSwipeModule>)
+  PhotoSwipeModule | Promise<PhotoSwipeModule> | (() => Promise<PhotoSwipeModule>)
 
 export type ElementProvider = string | NodeListOf<HTMLElement> | HTMLElement[] | HTMLElement
 
