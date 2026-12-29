@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.14 – December 29, 2026
+
+* fixed: closing the lightbox right after opening it no longer makes the picture vanish.
+* fixed: on phones, the arrows stay at the screen edge when thumbnails sit on a side.
+
 ## 1.0.13 – December 22, 2026
 
 * fixed: with Arts Cursor Follower, the zoom and close icon in the cursor is no longer invisible when the cursor's ring and background share the same color.
