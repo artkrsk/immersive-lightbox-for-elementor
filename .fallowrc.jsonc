@@ -15,7 +15,7 @@
   // Same semantics knip runs with: a type consumed within its own module
   // is not dead surface.
   "ignoreExportsUsedInFile": true,
-  "duplicates": {
+  "duplication": {
     // Test fixtures rhyme by design (same DOM scaffold, different assertion);
     // the fork keeps upstream's shapes (repeated axis math is upstream code).
     "ignore": ["tests/**", "src/ts/photoswipe/**"]
@@ -44,5 +44,5 @@
     // maxCognitive 15) stay at their defaults.
     "maxCrap": 999
   },
-  "rules": { "dev-dependencies-in-production": "off" }
+  "rules": { "dev-dependency-in-production": "off" }
 }
