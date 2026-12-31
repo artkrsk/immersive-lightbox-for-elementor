@@ -115,6 +115,78 @@ describe('captureFlightSource', () => {
     expect(source.innerOffsetYPct).toBeCloseTo(-10, 6)
   })
 
+  it('launches from what shows of the frame through the clipping boxes above it', () => {
+    // A hover zoom: the outer box shrinks to 98%, the frame inside it grows
+    // back, so the frame's own box is larger than the picture that shows.
+    document.body.innerHTML = `
+      <a href="/full.jpg" data-arts-lightbox>
+        <span class="zoom" style="overflow: hidden; border-radius: 8px">
+          <span class="frame" style="overflow: hidden; border-radius: 16px">
+            <img src="/thumb.jpg" alt="" />
+          </span>
+        </span>
+      </a>
+    `
+    const anchor = document.querySelector('a') as HTMLElement
+    const zoom = document.querySelector('.zoom') as HTMLElement
+    const frame = document.querySelector('.frame') as HTMLElement
+    const img = frame.querySelector('img') as HTMLImageElement
+    mockRect(anchor, { left: 100, top: 200, width: 500, height: 500 })
+    mockRect(zoom, { left: 105, top: 205, width: 490, height: 490 })
+    mockRect(frame, { left: 100, top: 200, width: 500, height: 500 })
+    mockRect(img, { left: 90, top: 190, width: 520, height: 520 })
+
+    const source = captureFlightSource(anchor)
+    expect(source.rect).toEqual({ x: 105, y: 205, w: 490, h: 490 })
+    // The edges that remain are the outer box's, and so is the rounding.
+    expect(source.radius).toBe(8)
+    // The picture is measured against what shows, not against the frame.
+    expect(source.innerWidthPct).toBeCloseTo((520 / 490) * 100, 6)
+    expect(source.innerOffsetXPct).toBeCloseTo((-15 / 490) * 100, 6)
+    // The frame is still the box the flight stands in for.
+    expect(source.element).toBe(frame)
+  })
+
+  it('keeps the frame radius when a box above cuts only one side', () => {
+    document.body.innerHTML = `
+      <a href="/full.jpg" data-arts-lightbox style="overflow: hidden">
+        <span class="frame" style="overflow: hidden; border-radius: 16px">
+          <img src="/thumb.jpg" alt="" />
+        </span>
+      </a>
+    `
+    const anchor = document.querySelector('a') as HTMLElement
+    const frame = document.querySelector('.frame') as HTMLElement
+    mockRect(anchor, { left: 0, top: 0, width: 250, height: 600 })
+    mockRect(frame, { left: 0, top: 100, width: 300, height: 400 })
+
+    const source = captureFlightSource(anchor)
+    expect(source.rect).toEqual({ x: 0, y: 100, w: 250, h: 400 })
+    expect(source.radius).toBe(16)
+  })
+
+  it('ignores a clipping box that misses the frame, and an inline one', () => {
+    document.body.innerHTML = `
+      <a href="/full.jpg" data-arts-lightbox style="overflow: hidden">
+        <span class="inline" style="display: inline; overflow: hidden">
+          <span class="frame" style="overflow: hidden">
+            <img src="/thumb.jpg" alt="" />
+          </span>
+        </span>
+      </a>
+    `
+    const anchor = document.querySelector('a') as HTMLElement
+    const inline = document.querySelector('.inline') as HTMLElement
+    const frame = document.querySelector('.frame') as HTMLElement
+    // No layout in happy-dom: the anchor's rect is empty, as an unmeasured
+    // box would be, and the inline box reports a line box.
+    mockRect(anchor, { left: 0, top: 0, width: 0, height: 0 })
+    mockRect(inline, { left: 100, top: 380, width: 300, height: 20 })
+    mockRect(frame, { left: 100, top: 200, width: 300, height: 400 })
+
+    expect(captureFlightSource(anchor).rect).toEqual({ x: 100, y: 200, w: 300, h: 400 })
+  })
+
   it('ignores the img radius when the frame clips it away', () => {
     document.body.innerHTML = `
       <a href="/full.jpg" data-arts-lightbox style="overflow: hidden">
