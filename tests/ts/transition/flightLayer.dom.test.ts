@@ -152,6 +152,8 @@ describe('createFlightLayer', () => {
     expect(clone.hasAttribute('data-arts-lightbox-fly')).toBe(false)
     expect(clone.style.color).toBe('rgb(255, 255, 255)')
     expect(clone.style.translate).toBe('none')
+    // The original may be hidden under an earlier flight: its clone shows.
+    expect(clone.style.visibility).toBe('visible')
 
     layer.fly(() => frame, 800, 'power2.inOut')
     // outer, inner, radius, veil opacity, caption placement, caption opacity
@@ -241,6 +243,92 @@ describe('createFlightLayer', () => {
 
     expect(() => layer.leave(el)).not.toThrow()
     expect(document.querySelector('.arts-lightbox-flight')).toBeNull()
+  })
+
+  describe('painted', () => {
+    let frames: ReturnType<typeof installFrameClock>
+
+    beforeEach(() => {
+      frames = installFrameClock()
+    })
+
+    /** The mounted picture's decode, settled by the test. */
+    function stubDecode(el: HTMLElement): { resolve(): void; reject(): void } {
+      let resolve!: () => void
+      let reject!: () => void
+      const decoded = new Promise<void>((res, rej) => {
+        resolve = res
+        reject = rej
+      })
+      const picture = el.querySelector('img') as HTMLImageElement
+      picture.decode = (): Promise<void> => decoded
+      return { resolve, reject }
+    }
+
+    /** Lets the promise chain inside `painted` run up to its next await. */
+    const tick = (): Promise<void> =>
+      new Promise((resolve) => {
+        setTimeout(resolve, 0)
+      })
+
+    it('is true two frames after the picture has decoded', async () => {
+      const layer = createFlightLayer(() => fakeRoot())
+      const el = layer.mount(box, { src: '/a.jpg' })
+      const decode = stubDecode(el)
+      const done = vi.fn()
+      void layer.painted(el).then(done)
+
+      frames.step()
+      frames.step()
+      await tick()
+      // Frames alone do not count: the picture is not decoded yet.
+      expect(done).not.toHaveBeenCalled()
+
+      decode.resolve()
+      await tick()
+      frames.step()
+      await tick()
+      expect(done).not.toHaveBeenCalled()
+
+      frames.step()
+      await tick()
+      expect(done).toHaveBeenCalledWith(true)
+    })
+
+    it('is false for a picture that failed to decode', async () => {
+      const layer = createFlightLayer(() => fakeRoot())
+      const el = layer.mount(box, { src: '/a.jpg' })
+      stubDecode(el).reject()
+
+      await expect(layer.painted(el)).resolves.toBe(false)
+    })
+
+    it('is false when another flight replaced this one meanwhile', async () => {
+      const layer = createFlightLayer(() => fakeRoot())
+      const el = layer.mount(box, { src: '/a.jpg' })
+      const decode = stubDecode(el)
+      const painted = layer.painted(el)
+
+      layer.mount(box, { src: '/b.jpg' })
+      decode.resolve()
+      await tick()
+      frames.step()
+      frames.step()
+
+      await expect(painted).resolves.toBe(false)
+    })
+
+    it('is false before a mount, for another element and without decode()', async () => {
+      const layer = createFlightLayer(() => fakeRoot())
+      await expect(layer.painted(null)).resolves.toBe(false)
+
+      const el = layer.mount(box, { src: '/a.jpg' })
+      await expect(layer.painted(document.createElement('div'))).resolves.toBe(false)
+
+      const picture = el.querySelector('img') as HTMLImageElement
+      Object.defineProperty(picture, 'decode', { value: undefined })
+      await expect(layer.painted(el)).resolves.toBe(false)
+    })
   })
 
   describe('unmountLater vs a fresh mount', () => {

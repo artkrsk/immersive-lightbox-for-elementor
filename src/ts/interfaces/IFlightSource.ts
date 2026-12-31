@@ -20,10 +20,10 @@ export interface IFlightSource {
   /** The source element's displayed image — the img's own src, or a video's
    *  poster. */
   src: string
-  /** The box `rect` measured — the one the flight stands in for, so it is the
-   *  one that gets hidden (once the open settles, and under the close
-   *  flight). Chrome around it (a caption, a counter) inside the same clicked
-   *  element stays on the page. */
+  /** The box the flight stands in for, so it is the one that gets hidden (once
+   *  the open's flight has painted, and under the close flight). `rect` is
+   *  what shows of it. Chrome around it (a caption, a counter) inside the
+   *  same clicked element stays on the page, unless it rides the flight. */
   element: HTMLElement
   /** Marked descendants of the clicked element that ride the flight; empty
    *  when nothing is marked. */

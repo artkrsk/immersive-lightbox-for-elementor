@@ -57,18 +57,29 @@ function pickFlightSrc(ctx: ITransitionContext): { src: string; fullReady: Promi
  * curve. The real slide stays hidden (TRANSITIONING_CLASS) until the flight
  * lands exactly on it.
  *
- * The clicked element stays on the page for the whole open. The flight
- * launches exactly on its rect and only grows, so it covers the original for
- * every frame it is up — and a frame where the clone has not painted yet (a
- * raster or decode that lost a race) shows the original through it, which is
- * the right picture, rather than the page background. The source is hidden
- * only once the backdrop is fully up (opaque by default); what that
- * buys is a close flight that lands on an element nothing else paints.
+ * The clicked element stays on the page until the flight has painted. The
+ * flight launches exactly on what shows of it, so a frame where the clone has
+ * not painted yet (a raster or decode that lost a race) shows the original
+ * through it, which is the right picture, rather than the page background.
+ * From then on the original is hidden, with what it carried over the picture:
+ * the flight covers it only while the landing rect contains the launch rect,
+ * and a picture near the viewport's edge flies out from over it — a second
+ * picture left behind, changing as the page's hover look lets go of it. A
+ * flight that cannot tell when it has painted keeps the original until the
+ * backdrop is fully up (opaque by default). Either way the close flight lands
+ * on an element nothing else paints.
  */
 export function runOpenChoreography(ctx: ITransitionContext, onSettled: () => void): void {
   const { pswp, opts, flight, backdrop, hidden, openSource } = ctx
   const initialTarget = currentSlideTarget(pswp)
   const flies = Boolean(initialTarget && openSource.src)
+  // The original, and the marked extras that ride the flight in its place.
+  const hideSource = (): void => {
+    hidden.hide(openSource.element)
+    for (const extra of openSource.extras) {
+      hidden.hide(extra.element)
+    }
+  }
   // The settled state on this frame: no flight, no clock, no fade.
   if (isReducedMotion(opts)) {
     backdrop.current?.paint(1, false)
@@ -98,6 +109,13 @@ export function runOpenChoreography(ctx: ITransitionContext, onSettled: () => vo
       opts.transition.duration,
       opts.transition.easing
     )
+    // Only while the opened slide is still the current one; a navigation
+    // mid-open already moved on, and a close replaced the flight.
+    void flight.painted(mounted).then((painted) => {
+      if (painted && pswp.currIndex === ctx.req.index) {
+        hideSource()
+      }
+    })
   }
   // The landing rect is LIVE: explore mode already pans the (hidden) slide
   // toward the mouse during the transition, so the flight re-reads the
@@ -160,10 +178,11 @@ export function runOpenChoreography(ctx: ITransitionContext, onSettled: () => vo
         container.style.opacity = ''
         container.style.translate = ''
       }
-      // Under the full backdrop now — and only while the opened slide is
-      // still the current one; a navigation mid-open already moved on.
+      // Under the full backdrop now, for a flight that could not tell when
+      // it had painted — and only while the opened slide is still the
+      // current one; a navigation mid-open already moved on.
       if (flies && pswp.currIndex === ctx.req.index) {
-        hidden.hide(openSource.element)
+        hideSource()
       }
       // Fade rather than cut. When both layers hold the same image over an
       // opaque backing, this is invisible — an identical opaque image

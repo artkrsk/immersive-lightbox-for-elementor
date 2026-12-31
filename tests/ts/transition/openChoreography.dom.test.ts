@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 
 import { TRANSITIONING_CLASS } from '@ts/constants'
+import type { IFlightExtra } from '@ts/interfaces'
 import { decodedImages } from '@ts/transition/decodedImages'
 import { runOpenChoreography } from '@ts/transition/openChoreography'
 import { playingSignal } from '@ts/video/playingSignal'
@@ -23,23 +24,66 @@ function settle(step = 200, times = 6): void {
 }
 
 describe('runOpenChoreography', () => {
-  it('keeps the source on the page for the whole open and hides it only at settle', () => {
+  it('hides the source once the flight has painted, with the extras that ride it', async () => {
     const { ctx, flight, hidden, sourceElement } = transitionContext({ sourceSrc: '/full-a.jpg' })
+    const veil = document.createElement('div')
+    const extra: IFlightExtra = {
+      kind: 'veil',
+      element: veil,
+      x: 0,
+      y: 0,
+      w: 1,
+      h: 1,
+      width: 300,
+      height: 200,
+      hover: false,
+      opacity: 0.3,
+      styles: {}
+    }
+    ctx.openSource.extras = [extra]
+    let paint!: (painted: boolean) => void
+    flight.painted.mockReturnValue(
+      new Promise<boolean>((resolve) => {
+        paint = resolve
+      })
+    )
 
     runOpenChoreography(ctx, vi.fn())
 
-    expect(flight.mount).toHaveBeenCalledTimes(1)
-    // The invariant CLAUDE.md spells out: the flight covers the original for
-    // every frame of the open, so a clone that has not painted yet shows the
-    // original through it — never the page background.
+    // The invariant CLAUDE.md spells out: a clone that has not painted yet
+    // shows the original through it — never the page background.
+    frames.step(200)
+    expect(hidden.hide).not.toHaveBeenCalled()
+
+    paint(true)
+    await Promise.resolve()
+    expect(hidden.hide.mock.calls).toEqual([[sourceElement], [veil]])
+    expect(flight.mount.mock.invocationCallOrder[0]).toBeLessThan(
+      hidden.hide.mock.invocationCallOrder[0] as number
+    )
+  })
+
+  it('keeps the source until the open settles when the flight cannot tell it has painted', async () => {
+    const { ctx, hidden, sourceElement } = transitionContext({ sourceSrc: '/full-a.jpg' })
+
+    runOpenChoreography(ctx, vi.fn())
+    await Promise.resolve()
     frames.step(200)
     expect(hidden.hide).not.toHaveBeenCalled()
 
     settle()
     expect(hidden.hide).toHaveBeenCalledWith(sourceElement)
-    expect(flight.mount.mock.invocationCallOrder[0]).toBeLessThan(
-      hidden.hide.mock.invocationCallOrder[0] as number
-    )
+  })
+
+  it('leaves the source alone when the flight paints after a navigation moved on', async () => {
+    const { ctx, flight, hidden, pswp } = transitionContext({ sourceSrc: '/full-a.jpg' })
+    flight.painted.mockResolvedValue(true)
+
+    runOpenChoreography(ctx, vi.fn())
+    pswp.currIndex = 1
+    await Promise.resolve()
+
+    expect(hidden.hide).not.toHaveBeenCalled()
   })
 
   it('leaves the source alone when a navigation mid-open moved on', () => {

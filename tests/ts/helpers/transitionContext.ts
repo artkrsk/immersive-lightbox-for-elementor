@@ -30,6 +30,8 @@ export function flightSpy(): TFlightSpy {
     mount: vi.fn(),
     fly: vi.fn(),
     retarget: vi.fn(),
+    // A flight that cannot tell: the source then stays until the open settles.
+    painted: vi.fn(() => Promise.resolve(false)),
     arrive: vi.fn(),
     leave: vi.fn(),
     detach: vi.fn(),
