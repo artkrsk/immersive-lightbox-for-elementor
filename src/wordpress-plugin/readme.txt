@@ -4,7 +4,7 @@ Tags: lightbox, elementor, gallery, photoswipe, video lightbox
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.0.14
+Stable tag: 1.0.15
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0
 GitHub Plugin URI: https://github.com/artkrsk/immersive-lightbox-for-elementor/
@@ -103,6 +103,12 @@ Elementor's native lightbox returns exactly as it was, and so does WooCommerce's
 6. Every Elementor URL field gains an "Open in lightbox" checkbox — buttons, icons and text links, including YouTube and Vimeo URLs.
 
 == Changelog ==
+
+= 1.0.15 – January 1, 2027 =
+
+* fixed: the opening picture no longer starts larger than it was on hover-zoom cards.
+* fixed: the clicked picture no longer shows beside the flying copy near the screen edge.
+* fixed: on right-to-left pages, the thumbnail strip follows the active slide.
 
 = 1.0.14 – December 29, 2026 =
 
