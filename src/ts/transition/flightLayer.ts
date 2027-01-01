@@ -46,7 +46,9 @@ function createExtra(extra: IFlightExtra): HTMLElement {
     transform: 'none',
     scale: 'none',
     rotate: 'none',
-    opacity: '1'
+    opacity: '1',
+    // The original may be hidden under the flight it rode out on.
+    visibility: 'visible'
   })
   wrap.appendChild(clone)
   return wrap
@@ -154,6 +156,28 @@ export function createFlightLayer(resolveParent: () => HTMLElement): IFlightLaye
           effect.setKeyframes(next)
         }
       })
+    },
+    painted: async (mounted) => {
+      const current = el
+      const picture = mediaEl as HTMLImageElement | null
+      if (!current || current !== mounted || typeof picture?.decode !== 'function') {
+        return false
+      }
+      try {
+        await picture.decode()
+      } catch {
+        return false
+      }
+      // Two frames: the first one that can paint the decoded picture, then the
+      // next, by which that paint is on screen.
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            resolve()
+          })
+        })
+      })
+      return el === current
     },
     arrive: () => {
       // Mount-time fade-in: the close cover must dissolve OVER a playing

@@ -31,6 +31,12 @@ export interface IFlightLayer {
   /** Re-sample a flight in progress for a landing rect that moved; the
    *  animation keeps its time, only its keyframes change. */
   retarget(frameAt: (progress: number) => IFlightFrame): void
+  /**
+   * Whether `mounted` has shown its picture: true once the picture is decoded
+   * and a frame has painted it, false when that cannot be told (a picture that
+   * failed, no `decode()`) or another flight has replaced `mounted` meanwhile.
+   */
+  painted(mounted: HTMLElement | null): Promise<boolean>
   /** Fade IN from transparent right after mount — the close cover for a
    *  playing video dissolves over it instead of hard-swapping. */
   arrive(): void
