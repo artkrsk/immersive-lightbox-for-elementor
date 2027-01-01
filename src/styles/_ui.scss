@@ -548,8 +548,7 @@
     // literal `'left' | 'right'` in the public options, so someone who picked
     // `left` means the screen's left. The rail is also a map of the slide
     // track, which stays physical too — mirroring the rail alone would put the
-    // strip's order at odds with the motion it indexes (and would need an
-    // RTL `scrollLeft` branch the centring math does not have).
+    // strip's order at odds with the motion it indexes.
     .arts-lightbox-thumbs_left {
       left: 0;
       padding-left: var(--arts-lightbox-inset-x-resolved) !important;
