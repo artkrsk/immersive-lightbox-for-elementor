@@ -1,5 +1,6 @@
 import type { IGallery, ILightboxApi, IOptions, ISlideData } from '../interfaces'
 import type PhotoSwipe from '../photoswipe/photoswipe'
+import { isRTLDocument } from '../utils/isRTLDocument'
 import { wrap } from '../utils/wrap'
 import { posterUrl } from '../video/posterUrl'
 import { vimeoPoster } from '../video/vimeoPoster'
@@ -110,6 +111,12 @@ export function registerThumbnailsStrip(
         return button
       })
 
+      // A row laid out right to left starts at scrollLeft 0 and scrolls into
+      // negative values, so the same distance from the start takes the other
+      // sign there; a positive one is clamped to 0 and the strip never moves.
+      // Read once per open, as the arrows read it.
+      const inlineSign = !vertical && isRTLDocument() ? -1 : 1
+
       let active = -1
       onSlidePosition(pswp, (raw) => {
         const at = wrap(raw, total)
@@ -133,7 +140,7 @@ export function registerThumbnailsStrip(
         if (vertical) {
           el.scrollTop = target
         } else {
-          el.scrollLeft = target
+          el.scrollLeft = inlineSign * target
         }
       })
     }
